@@ -37,12 +37,12 @@ object AppUpdater {
                 if (FtpService.running) {
                     if (waitingLogged != latest) {
                         waitingLogged = latest
-                        BoothLog.log("🔄 มีแอปเวอร์ชันใหม่ ($latest) จะติดตั้งให้เมื่อกดหยุดรับรูป")
+                        BoothLog.log(App.s(R.string.log_update_waiting, latest))
                     }
                     return@thread
                 }
                 val apk = download(app, latest)
-                BoothLog.log("🔄 กำลังติดตั้งเวอร์ชันใหม่ ($latest)…")
+                BoothLog.log(App.s(R.string.log_update_installing, latest))
                 lastInstallAt = System.currentTimeMillis()
                 install(app, apk)
             } catch (e: Exception) {
@@ -68,7 +68,7 @@ object AppUpdater {
         val dest = File(dir, "app-$version.apk")
         if (dest.exists() && dest.length() > 0) return dest
         dir.listFiles()?.forEach { it.delete() }
-        BoothLog.log("🔄 กำลังดาวน์โหลดแอปเวอร์ชันใหม่ ($version)…")
+        BoothLog.log(App.s(R.string.log_update_downloading, version))
         val c = URL(BASE + "PhotoBoothSony.apk").openConnection() as HttpURLConnection
         c.connectTimeout = 20000; c.readTimeout = 60000
         try {
@@ -76,7 +76,7 @@ object AppUpdater {
             val expected = c.contentLengthLong
             val tmp = File(dir, "partial.apk")
             c.inputStream.use { input -> tmp.outputStream().use { input.copyTo(it, 64 * 1024) } }
-            if (expected > 0 && tmp.length() != expected) throw java.io.IOException("ดาวน์โหลดไม่ครบ")
+            if (expected > 0 && tmp.length() != expected) throw java.io.IOException(App.s(R.string.err_download_incomplete))
             tmp.renameTo(dest)
         } finally { c.disconnect() }
         return dest
@@ -114,10 +114,10 @@ class UpdateReceiver : BroadcastReceiver() {
                         val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
                         confirm?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         runCatching { confirm?.let { ctx.startActivity(it) } }
-                            .onFailure { BoothLog.log("กดยืนยันติดตั้งอัปเดตไม่ได้: ${it.message}") }
+                            .onFailure { BoothLog.log(App.s(R.string.log_update_confirm_fail, it.message ?: "")) }
                     }
-                    PackageInstaller.STATUS_SUCCESS -> BoothLog.log("✅ อัปเดตแอปแล้ว")
-                    else -> BoothLog.log("ติดตั้งอัปเดตไม่สำเร็จ: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}")
+                    PackageInstaller.STATUS_SUCCESS -> BoothLog.log(App.s(R.string.log_update_ok))
+                    else -> BoothLog.log(App.s(R.string.log_update_fail, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: ""))
                 }
             }
             Intent.ACTION_MY_PACKAGE_REPLACED -> runCatching {

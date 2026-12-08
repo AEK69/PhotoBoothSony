@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- แท็บเล็ต / iPad ขนาดจอใหญ่ -->
+<resources>
+    <dimen name="screen_pad">28dp</dimen>
+    <dimen name="qr_small">180dp</dimen>
+</resources>

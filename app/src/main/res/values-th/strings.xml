@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ภาษาไทย -->
+<resources>
+    <!-- หน้าบูธ -->
+    <string name="status_receiving">●  กำลังรับรูปจากกล้อง</string>
+    <string name="status_stopped">●  หยุดรับรูป</string>
+    <string name="btn_start">▶  เริ่มรับรูป</string>
+    <string name="btn_stop">■  หยุดรับรูป</string>
+    <string name="btn_settings">⚙  ตั้งค่า</string>
+    <string name="btn_qr">▦  QR รับรูป</string>
+    <string name="conn_none">ยังไม่มีเครือข่าย · เปิดฮอตสปอตหรือ USB tethering</string>
+    <string name="conn_info">กล้องต่อที่ %1$s  พอร์ต %2$d</string>
+    <string name="dest_drive">☁ %s</string>
+    <string name="dest_drive_noscript">☁ Drive (ยังไม่ใส่ลิงก์ Apps Script)</string>
+    <string name="dest_pc">💻 คอม</string>
+    <string name="dest_phone">📱 มือถือ</string>
+    <string name="dest_tap">แตะเพื่อเปลี่ยน</string>
+    <string name="drive_default_name">Google Drive</string>
+    <string name="empty_title">ยังไม่มีรูป</string>
+    <string name="empty_hint">กด เริ่มรับรูป แล้วกดชัตเตอร์ที่กล้อง\nรูปจะขึ้นที่นี่ทันที</string>
+    <string name="photo_latest">รูปล่าสุด · %s</string>
+    <string name="photo_at">รูปเมื่อ %s</string>
+    <string name="photo_desc">รูปล่าสุด</string>
+    <string name="qr_badge_hint">สแกนรับรูป · แตะขยาย</string>
+    <string name="badge_uploading">⏳ กำลังอัปโหลด…</string>
+    <string name="badge_no_dest">ยังไม่ได้ตั้งที่เก็บรูป · ไปที่ ⚙ ตั้งค่า</string>
+    <string name="badge_need_script">รอใส่ลิงก์ Apps Script · ไปที่ ⚙ ตั้งค่า</string>
+    <string name="toast_no_photo">ยังไม่มีรูป</string>
+    <string name="toast_wait_upload">กำลังอัปโหลดรูปนี้ รอสักครู่ QR จะขึ้นเอง</string>
+    <string name="toast_setup_dest">ตั้งค่าที่เก็บรูปก่อน (ปุ่ม ⚙ ตั้งค่า)</string>
+    <string name="filter_changed">เปลี่ยนฟิลเตอร์เป็น %s (มีผลกับรูปถัดไป)</string>
+
+    <!-- สัญญาณอินเทอร์เน็ต -->
+    <string name="net_good">📶 เน็ตแรง</string>
+    <string name="net_weak">📶 เน็ตอ่อน</string>
+    <string name="net_none">✕ ไม่มีเน็ต</string>
+    <string name="net_checking">📶 กำลังตรวจเน็ต…</string>
+    <string name="net_speed">↑ %s</string>
+    <string name="queue_pending">⏳ รออัป %d รูป</string>
+    <string name="queue_done">✓ อัปครบแล้ว</string>
+    <string name="alert_weak">⚠ สัญญาณอินเทอร์เน็ตอ่อน อาจอัปโหลดช้า</string>
+    <string name="alert_none">⚠ ไม่มีอินเทอร์เน็ต รูปจะเก็บไว้ก่อน แล้วอัปเองเมื่อเน็ตกลับมา</string>
+    <string name="alert_back">✅ อินเทอร์เน็ตกลับมาแล้ว</string>
+    <string name="notif_net_channel">สัญญาณอินเทอร์เน็ต</string>
+
+    <!-- QR เต็มจอ -->
+    <string name="qr_title">สแกนเพื่อรับรูป</string>
+    <string name="qr_hint_online">เปิดกล้องมือถือ ส่องที่ QR แล้วกดดาวน์โหลด</string>
+    <string name="qr_step1">① ต่อ Wi‑Fi ก่อน</string>
+    <string name="qr_wifi_info">Wi‑Fi: %1$s · รหัส: %2$s</string>
+    <string name="qr_step2">② สแกนเพื่อเปิดรูป</string>
+    <string name="qr_local_hint">ต้องต่อ Wi‑Fi เดียวกับบูธ (ไม่ต้องมีอินเทอร์เน็ต)</string>
+    <string name="btn_close">ปิด</string>
+
+    <!-- หน้าตั้งค่า -->
+    <string name="settings_title">ตั้งค่า</string>
+    <string name="btn_back">←  กลับ</string>
+    <string name="sec_language">ภาษา</string>
+    <string name="sec_storage">1 · ที่เก็บรูปและ QR</string>
+    <string name="sw_gallery">บันทึกลงคลังรูปในมือถือ (Pictures/PhotoBooth)</string>
+    <string name="sw_drive">อัปขึ้น Google Drive (ต้องมีเน็ต)</string>
+    <string name="sw_pc">ส่งเข้าคอม Windows (Wi‑Fi เดียวกัน)</string>
+    <string name="qr_mode_title">QR ให้แขกสแกน ใช้ลิงก์:</string>
+    <string name="qr_mode_auto">อัตโนมัติ</string>
+    <string name="qr_mode_drive">Google Drive</string>
+    <string name="qr_mode_local">วงแลน (ไม่ต้องมีเน็ต)</string>
+    <string name="qr_mode_help">อัตโนมัติ: มีเน็ตและเปิด Drive → ใช้ลิงก์ Drive · ไม่มีเน็ต → แขกต่อ Wi‑Fi ของบูธ แล้วโหลดรูปจากมือถือหรือคอมโดยตรง</string>
+    <string name="guest_wifi_title">Wi‑Fi สำหรับแขก (แสดงเป็น QR เมื่อใช้วงแลน)</string>
+    <string name="hint_ssid">ชื่อ Wi‑Fi</string>
+    <string name="hint_wifi_pass">รหัส Wi‑Fi</string>
+    <string name="sec_drive">2 · Google Drive</string>
+    <string name="drive_ready">✅ พร้อมอัปผ่าน Apps Script (รูปจะได้ QR ให้แขกสแกน)</string>
+    <string name="drive_need_script">ใส่โฟลเดอร์แล้ว · ใส่ลิงก์ Apps Script ด้วย</string>
+    <string name="drive_need_all">ใส่ลิงก์ Apps Script และลิงก์โฟลเดอร์ แล้วกดบันทึกและทดสอบ</string>
+    <string name="drive_off">ปิดอยู่ (เปิดได้ที่ข้อ 1)</string>
+    <string name="hint_script">ลิงก์ Apps Script (ลงท้ายด้วย /exec)</string>
+    <string name="hint_folder">ลิงก์โฟลเดอร์ Google Drive</string>
+    <string name="btn_save_test">บันทึกและทดสอบ</string>
+    <string name="btn_help_script">วิธีสร้างลิงก์ Apps Script</string>
+    <string name="btn_google_old">เชื่อมต่อบัญชี Google (วิธีเดิม)</string>
+    <string name="sec_pc">3 · คอม Windows</string>
+    <string name="pc_help">เปิดโปรแกรม PhotoBoothPC.exe ในคอม ให้มือถือกับคอมอยู่ Wi‑Fi เดียวกัน · ดาวน์โหลดโปรแกรม: github.com/AEK69/PhotoBoothSony/releases</string>
+    <string name="hint_pc">ที่อยู่คอม (เช่น 192.168.1.10)</string>
+    <string name="btn_pc_find">ค้นหาอัตโนมัติ</string>
+    <string name="btn_pc_test">ทดสอบ</string>
+    <string name="pc_searching">กำลังค้นหาคอมในเครือข่าย…</string>
+    <string name="pc_found">✅ เจอคอม %1$s (%2$s)</string>
+    <string name="pc_not_found">ไม่เจอคอม: ตรวจว่าเปิดโปรแกรมแล้ว และอยู่ Wi‑Fi เดียวกัน</string>
+    <string name="pc_ok">✅ ต่อคอมได้: %s</string>
+    <string name="pc_fail">ต่อคอมไม่ได้: %s</string>
+    <string name="sec_frames">4 · กรอบรูป</string>
+    <string name="frames_help">ไฟล์ PNG ตรงกลางโปร่งใส สัดส่วน 3:2 (เช่น 3000×2000)</string>
+    <string name="btn_frame_land">กรอบแนวนอน</string>
+    <string name="btn_frame_port">กรอบแนวตั้ง</string>
+    <string name="sec_size">5 · ขนาดรูป (เล็กลง = อัปไวขึ้น)</string>
+    <string name="size_full">เต็ม</string>
+    <string name="size_px">%d px</string>
+    <string name="size_help">แนะนำ 3000 px: คมพอสำหรับมือถือ และอัปไวกว่าขนาดเต็มมาก</string>
+    <string name="sec_camera">6 · ต่อกล้อง (FTP)</string>
+    <string name="addr_none">ยังไม่มีเครือข่าย: เปิดฮอตสปอต หรือ USB tethering ก่อน</string>
+    <string name="addr_fmt">Host: %1$s\nพอร์ต %2$d · ผู้ใช้ %3$s · รหัส %4$s</string>
+    <string name="addr_or">"  หรือ  "</string>
+    <string name="hint_user">ชื่อผู้ใช้</string>
+    <string name="hint_pass">รหัสผ่าน</string>
+    <string name="hint_port">พอร์ต</string>
+    <string name="camera_help">ในกล้องตั้ง Secure Protocol: ปิด · Passive Mode: เปิด · Automatic Transfer: เปิด · ถ้าแก้ค่าระหว่างรับรูป ให้กดหยุดแล้วเริ่มใหม่</string>
+    <string name="sec_log">บันทึกการทำงาน</string>
+    <string name="app_version">Photo Booth Sony เวอร์ชัน %s · อัปเดตอัตโนมัติ</string>
+
+    <!-- ฟิลเตอร์ -->
+    <string name="filter_none">ไม่ใส่ฟิลเตอร์</string>
+    <string name="filter_street">โทนสตรีต</string>
+    <string name="filter_bright">ผิวขาว หน้าเนียน</string>
+    <string name="filter_warm">โทนอุ่น ฟิล์ม</string>
+    <string name="filter_mono">ขาวดำ</string>
+
+    <!-- บันทึกการทำงาน -->
+    <string name="log_server_started">เปิดเซิร์ฟเวอร์แล้ว พอร์ต %d รอรูปจากกล้อง…</string>
+    <string name="log_server_failed">เปิดเซิร์ฟเวอร์ไม่ได้: %s</string>
+    <string name="log_server_stopped">ปิดเซิร์ฟเวอร์แล้ว</string>
+    <string name="log_skip_nonjpeg">ข้าม %s (ไม่ใช่ JPEG)</string>
+    <string name="log_received">📷 ได้รับรูป %1$s · %2$s ใน %3$s วิ</string>
+    <string name="log_framed">ใส่กรอบ%s แล้ว</string>
+    <string name="log_no_frame">รูป%1$s (ยังไม่ได้เลือกกรอบ%1$s)</string>
+    <string name="side_land">แนวนอน</string>
+    <string name="side_port">แนวตั้ง</string>
+    <string name="log_process_failed">ใส่กรอบไม่สำเร็จ: %s</string>
+    <string name="log_no_dest">ยังไม่ได้เลือกที่อัป รูปเก็บไว้ในมือถือเท่านั้น</string>
+    <string name="log_gallery_failed">บันทึกลงคลังรูปไม่ได้: %s</string>
+    <string name="notif_title">Photo Booth ทำงานอยู่</string>
+    <string name="notif_text">รอรูปจากกล้อง แล้วใส่กรอบและอัปโหลด</string>
+    <string name="log_camera_connected">กล้องเชื่อมต่อแล้ว (%s)</string>
+    <string name="log_camera_bad_login">กล้องใส่ชื่อผู้ใช้หรือรหัสผ่านไม่ถูก</string>
+    <string name="log_ftp_error">FTP ผิดพลาด: %s</string>
+    <string name="log_receive_failed">รับไฟล์ไม่สำเร็จ: %s</string>
+    <string name="log_ftp_unsupported">กล้องส่งคำสั่ง FTP ที่แอปยังไม่รองรับ: %s</string>
+    <string name="log_low_mem">แรมไม่พอ ย่อรูปเหลือ 4000px</string>
+    <string name="err_read_image">อ่านไฟล์รูปไม่ได้</string>
+    <string name="err_decode_image">ถอดรหัสรูปไม่ได้</string>
+    <string name="log_upload_drive_ok">✅ อัปขึ้น Drive แล้ว: %1$s (%2$s)</string>
+    <string name="log_upload_pc_ok">✅ ส่งเข้าคอมแล้ว: %s</string>
+    <string name="log_upload_fail_retry">⚠ อัป %1$s ไม่ได้: %2$s (จะลองใหม่)</string>
+    <string name="log_net_retry">เน็ตมีปัญหา จะลองอัป %1$s ใหม่ (%2$s)</string>
+    <string name="log_upload_gave_up">ยกเลิกอัปโหลด %s หลังลองหลายครั้ง</string>
+    <string name="log_google_auth_retry">ขอสิทธิ์ Google ไม่สำเร็จ จะลองใหม่: %s</string>
+    <string name="log_drive_folder_404">ไม่พบโฟลเดอร์ใน Drive ตรวจลิงก์อีกครั้ง</string>
+    <string name="log_drive_http">Drive ตอบกลับ %1$d: %2$s</string>
+    <string name="log_pc_fail">ส่งเข้าคอมไม่ได้: %s (จะลองใหม่)</string>
+    <string name="err_needs_consent">ต้องกดเชื่อมต่อ Google Drive ในแอปใหม่</string>
+    <string name="err_no_token">ไม่ได้รับ token</string>
+    <string name="explain_developer">ตั้งค่า Google Cloud ไม่ครบ (DEVELOPER_ERROR) ให้ใช้วิธีลิงก์ Apps Script แทน</string>
+    <string name="explain_no_net">ไม่มีอินเทอร์เน็ต</string>
+    <string name="explain_cancel">ยกเลิกการเชื่อมต่อ</string>
+    <string name="explain_unregistered">แอปยังไม่ได้ลงทะเบียนใน Google Cloud (UNREGISTERED_ON_API_CONSOLE) ให้ใช้วิธีลิงก์ Apps Script แทน</string>
+    <string name="explain_code">รหัส %1$s: %2$s</string>
+    <string name="err_script_no_location">Apps Script ไม่ส่งลิงก์ผลลัพธ์กลับมา</string>
+    <string name="err_script_bad">Apps Script ตอบกลับไม่ถูกต้อง ตรวจว่า Deploy เป็น Web app และตั้ง Who has access = Anyone แล้ว</string>
+    <string name="log_update_waiting">🔄 มีแอปเวอร์ชันใหม่ (%d) จะติดตั้งให้เมื่อกดหยุดรับรูป</string>
+    <string name="log_update_downloading">🔄 กำลังดาวน์โหลดแอปเวอร์ชันใหม่ (%d)…</string>
+    <string name="log_update_installing">🔄 กำลังติดตั้งเวอร์ชันใหม่ (%d)…</string>
+    <string name="err_download_incomplete">ดาวน์โหลดไม่ครบ</string>
+    <string name="log_update_confirm_fail">กดยืนยันติดตั้งอัปเดตไม่ได้: %s</string>
+    <string name="log_update_ok">✅ อัปเดตแอปแล้ว</string>
+    <string name="log_update_fail">ติดตั้งอัปเดตไม่สำเร็จ: %s</string>
+    <string name="log_google_connected">✅ เชื่อมต่อ Google Drive แล้ว</string>
+    <string name="log_google_failed">เชื่อมต่อ Google ไม่สำเร็จ: %s</string>
+    <string name="log_script_bad_url">ลิงก์ Apps Script ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec</string>
+    <string name="log_folder_missing">ยังไม่ได้ใส่ลิงก์โฟลเดอร์</string>
+    <string name="log_testing">กำลังทดสอบการเชื่อมต่อ…</string>
+    <string name="log_folder_ok">✅ เจอโฟลเดอร์ “%1$s” รูปจะอัปขึ้นที่นี่%2$s</string>
+    <string name="via_script">" (ผ่าน Apps Script)"</string>
+    <string name="log_not_connected">ยังไม่ได้เชื่อมต่อบัญชี: ใส่ลิงก์ Apps Script หรือกดเชื่อมต่อบัญชี Google</string>
+    <string name="log_folder_fail">เข้าโฟลเดอร์ไม่ได้: %s</string>
+    <string name="log_frame_saved">บันทึกกรอบ%s แล้ว</string>
+    <string name="log_frame_failed">บันทึกกรอบไม่ได้: %s</string>
+
+    <!-- หน้าเว็บสำหรับแขก -->
+    <string name="web_title">รูปจาก Photo Booth</string>
+    <string name="web_count">%d รูป</string>
+    <string name="web_download">⬇ ดาวน์โหลดรูป</string>
+    <string name="web_all">ดูรูปทั้งหมด</string>
+    <string name="web_save_hint">ถ้าดาวน์โหลดไม่ได้ ให้กดค้างที่รูป แล้วเลือก บันทึกรูป</string>
+    <string name="web_empty">ยังไม่มีรูป</string>
+    <string name="web_not_found">ไม่พบรูปนี้</string>
+</resources>

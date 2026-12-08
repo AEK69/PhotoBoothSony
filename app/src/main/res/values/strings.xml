@@ -1,4 +1,189 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ພາສາລາວ (ຄ່າເລີ່ມຕົ້ນ) -->
 <resources>
     <string name="app_name">Photo Booth Sony</string>
+
+    <!-- ໜ້າບູດ -->
+    <string name="status_receiving">●  ກຳລັງຮັບຮູບຈາກກ້ອງ</string>
+    <string name="status_stopped">●  ຢຸດຮັບຮູບ</string>
+    <string name="btn_start">▶  ເລີ່ມຮັບຮູບ</string>
+    <string name="btn_stop">■  ຢຸດຮັບຮູບ</string>
+    <string name="btn_settings">⚙  ຕັ້ງຄ່າ</string>
+    <string name="btn_qr">▦  QR ຮັບຮູບ</string>
+    <string name="conn_none">ຍັງບໍ່ມີເຄືອຂ່າຍ · ເປີດຮັອດສະປອດ ຫຼື USB tethering</string>
+    <string name="conn_info">ກ້ອງເຊື່ອມທີ່ %1$s  ພອດ %2$d</string>
+    <string name="dest_drive">☁ %s</string>
+    <string name="dest_drive_noscript">☁ Drive (ຍັງບໍ່ໃສ່ລິ້ງ Apps Script)</string>
+    <string name="dest_pc">💻 ຄອມ</string>
+    <string name="dest_phone">📱 ມືຖື</string>
+    <string name="dest_tap">ແຕະເພື່ອປ່ຽນ</string>
+    <string name="drive_default_name">Google Drive</string>
+    <string name="empty_title">ຍັງບໍ່ມີຮູບ</string>
+    <string name="empty_hint">ກົດ ເລີ່ມຮັບຮູບ ແລ້ວກົດຊັດເຕີທີ່ກ້ອງ\nຮູບຈະຂຶ້ນບ່ອນນີ້ທັນທີ</string>
+    <string name="photo_latest">ຮູບຫຼ້າສຸດ · %s</string>
+    <string name="photo_at">ຮູບເວລາ %s</string>
+    <string name="photo_desc">ຮູບຫຼ້າສຸດ</string>
+    <string name="qr_badge_hint">ສະແກນຮັບຮູບ · ແຕະເພື່ອຂະຫຍາຍ</string>
+    <string name="badge_uploading">⏳ ກຳລັງອັບໂຫຼດ…</string>
+    <string name="badge_no_dest">ຍັງບໍ່ໄດ້ຕັ້ງບ່ອນເກັບຮູບ · ໄປທີ່ ⚙ ຕັ້ງຄ່າ</string>
+    <string name="badge_need_script">ລໍຖ້າໃສ່ລິ້ງ Apps Script · ໄປທີ່ ⚙ ຕັ້ງຄ່າ</string>
+    <string name="toast_no_photo">ຍັງບໍ່ມີຮູບ</string>
+    <string name="toast_wait_upload">ກຳລັງອັບໂຫຼດຮູບນີ້ ລໍຖ້າຈັກໜ້ອຍ QR ຈະຂຶ້ນເອງ</string>
+    <string name="toast_setup_dest">ຕັ້ງຄ່າບ່ອນເກັບຮູບກ່ອນ (ປຸ່ມ ⚙ ຕັ້ງຄ່າ)</string>
+    <string name="filter_changed">ປ່ຽນຟິວເຕີເປັນ %s (ມີຜົນກັບຮູບຕໍ່ໄປ)</string>
+
+    <!-- ສັນຍານອິນເຕີເນັດ -->
+    <string name="net_good">📶 ເນັດແຮງ</string>
+    <string name="net_weak">📶 ເນັດອ່ອນ</string>
+    <string name="net_none">✕ ບໍ່ມີເນັດ</string>
+    <string name="net_checking">📶 ກຳລັງກວດເນັດ…</string>
+    <string name="net_speed">↑ %s</string>
+    <string name="queue_pending">⏳ ລໍຖ້າອັບ %d ຮູບ</string>
+    <string name="queue_done">✓ ອັບຄົບແລ້ວ</string>
+    <string name="alert_weak">⚠ ສັນຍານອິນເຕີເນັດອ່ອນ ອາດອັບໂຫຼດຊ້າ</string>
+    <string name="alert_none">⚠ ບໍ່ມີອິນເຕີເນັດ ຮູບຈະເກັບໄວ້ກ່ອນ ແລ້ວອັບເອງເມື່ອເນັດກັບມາ</string>
+    <string name="alert_back">✅ ອິນເຕີເນັດກັບມາແລ້ວ</string>
+    <string name="notif_net_channel">ສັນຍານອິນເຕີເນັດ</string>
+
+    <!-- QR ເຕັມຈໍ -->
+    <string name="qr_title">ສະແກນເພື່ອຮັບຮູບ</string>
+    <string name="qr_hint_online">ເປີດກ້ອງມືຖື ສ່ອງທີ່ QR ແລ້ວກົດດາວໂຫຼດ</string>
+    <string name="qr_step1">① ເຊື່ອມ Wi‑Fi ກ່ອນ</string>
+    <string name="qr_wifi_info">Wi‑Fi: %1$s · ລະຫັດ: %2$s</string>
+    <string name="qr_step2">② ສະແກນເພື່ອເປີດຮູບ</string>
+    <string name="qr_local_hint">ຕ້ອງເຊື່ອມ Wi‑Fi ດຽວກັນກັບບູດ (ບໍ່ຕ້ອງມີອິນເຕີເນັດ)</string>
+    <string name="btn_close">ປິດ</string>
+
+    <!-- ໜ້າຕັ້ງຄ່າ -->
+    <string name="settings_title">ຕັ້ງຄ່າ</string>
+    <string name="btn_back">←  ກັບ</string>
+    <string name="sec_language">ພາສາ</string>
+    <string name="lang_lo">ລາວ</string>
+    <string name="lang_th">ไทย</string>
+    <string name="sec_storage">1 · ບ່ອນເກັບຮູບ ແລະ QR</string>
+    <string name="sw_gallery">ບັນທຶກລົງຄັງຮູບໃນມືຖື (Pictures/PhotoBooth)</string>
+    <string name="sw_drive">ອັບຂຶ້ນ Google Drive (ຕ້ອງມີເນັດ)</string>
+    <string name="sw_pc">ສົ່ງໄປຄອມພິວເຕີ Windows (Wi‑Fi ດຽວກັນ)</string>
+    <string name="qr_mode_title">QR ໃຫ້ແຂກສະແກນ ໃຊ້ລິ້ງ:</string>
+    <string name="qr_mode_auto">ອັດຕະໂນມັດ</string>
+    <string name="qr_mode_drive">Google Drive</string>
+    <string name="qr_mode_local">ເຄືອຂ່າຍໃນ (ບໍ່ຕ້ອງມີເນັດ)</string>
+    <string name="qr_mode_help">ອັດຕະໂນມັດ: ມີເນັດ ແລະ ເປີດ Drive → ໃຊ້ລິ້ງ Drive · ບໍ່ມີເນັດ → ແຂກເຊື່ອມ Wi‑Fi ຂອງບູດ ແລ້ວໂຫຼດຮູບຈາກມືຖື ຫຼື ຄອມໂດຍກົງ</string>
+    <string name="guest_wifi_title">Wi‑Fi ສຳລັບແຂກ (ສະແດງເປັນ QR ເມື່ອໃຊ້ເຄືອຂ່າຍໃນ)</string>
+    <string name="hint_ssid">ຊື່ Wi‑Fi</string>
+    <string name="hint_wifi_pass">ລະຫັດ Wi‑Fi</string>
+    <string name="sec_drive">2 · Google Drive</string>
+    <string name="drive_ready">✅ ພ້ອມອັບຜ່ານ Apps Script (ຮູບຈະມີ QR ໃຫ້ແຂກສະແກນ)</string>
+    <string name="drive_need_script">ໃສ່ໂຟນເດີແລ້ວ · ໃສ່ລິ້ງ Apps Script ນຳ</string>
+    <string name="drive_need_all">ໃສ່ລິ້ງ Apps Script ແລະ ລິ້ງໂຟນເດີ ແລ້ວກົດ ບັນທຶກ ແລະ ທົດສອບ</string>
+    <string name="drive_off">ປິດຢູ່ (ເປີດໄດ້ທີ່ຂໍ້ 1)</string>
+    <string name="hint_script">ລິ້ງ Apps Script (ລົງທ້າຍດ້ວຍ /exec)</string>
+    <string name="hint_folder">ລິ້ງໂຟນເດີ Google Drive</string>
+    <string name="btn_save_test">ບັນທຶກ ແລະ ທົດສອບ</string>
+    <string name="btn_help_script">ວິທີສ້າງລິ້ງ Apps Script</string>
+    <string name="btn_google_old">ເຊື່ອມບັນຊີ Google (ວິທີເກົ່າ)</string>
+    <string name="sec_pc">3 · ຄອມພິວເຕີ Windows</string>
+    <string name="pc_help">ເປີດໂປຣແກຣມ PhotoBoothPC.exe ໃນຄອມ ແລ້ວໃຫ້ມືຖື ແລະ ຄອມຢູ່ Wi‑Fi ດຽວກັນ · ດາວໂຫຼດໂປຣແກຣມ: github.com/AEK69/PhotoBoothSony/releases</string>
+    <string name="hint_pc">ທີ່ຢູ່ຄອມ (ເຊັ່ນ 192.168.1.10)</string>
+    <string name="btn_pc_find">ຄົ້ນຫາອັດຕະໂນມັດ</string>
+    <string name="btn_pc_test">ທົດສອບ</string>
+    <string name="pc_searching">ກຳລັງຄົ້ນຫາຄອມໃນເຄືອຂ່າຍ…</string>
+    <string name="pc_found">✅ ພົບຄອມ %1$s (%2$s)</string>
+    <string name="pc_not_found">ບໍ່ພົບຄອມ: ກວດວ່າເປີດໂປຣແກຣມແລ້ວ ແລະ ຢູ່ Wi‑Fi ດຽວກັນ</string>
+    <string name="pc_ok">✅ ເຊື່ອມຄອມໄດ້: %s</string>
+    <string name="pc_fail">ເຊື່ອມຄອມບໍ່ໄດ້: %s</string>
+    <string name="sec_frames">4 · ກອບຮູບ</string>
+    <string name="frames_help">ໄຟລ໌ PNG ກາງໂປ່ງໃສ ສັດສ່ວນ 3:2 (ເຊັ່ນ 3000×2000)</string>
+    <string name="btn_frame_land">ກອບແນວນອນ</string>
+    <string name="btn_frame_port">ກອບແນວຕັ້ງ</string>
+    <string name="sec_size">5 · ຂະໜາດຮູບ (ນ້ອຍລົງ = ອັບໄວຂຶ້ນ)</string>
+    <string name="size_full">ເຕັມ</string>
+    <string name="size_px">%d px</string>
+    <string name="size_help">ແນະນຳ 3000 px: ຄົມພໍສຳລັບມືຖື ແລະ ອັບໄວກວ່າຂະໜາດເຕັມຫຼາຍ</string>
+    <string name="sec_camera">6 · ເຊື່ອມກ້ອງ (FTP)</string>
+    <string name="addr_none">ຍັງບໍ່ມີເຄືອຂ່າຍ: ເປີດຮັອດສະປອດ ຫຼື USB tethering ກ່ອນ</string>
+    <string name="addr_fmt">Host: %1$s\nພອດ %2$d · ຜູ້ໃຊ້ %3$s · ລະຫັດ %4$s</string>
+    <string name="addr_or">"  ຫຼື  "</string>
+    <string name="hint_user">ຊື່ຜູ້ໃຊ້</string>
+    <string name="hint_pass">ລະຫັດຜ່ານ</string>
+    <string name="hint_port">ພອດ</string>
+    <string name="camera_help">ໃນກ້ອງຕັ້ງ Secure Protocol: Off · Passive Mode: On · Automatic Transfer: On · ຖ້າແກ້ຄ່າລະຫວ່າງຮັບຮູບ ໃຫ້ກົດຢຸດແລ້ວເລີ່ມໃໝ່</string>
+    <string name="sec_log">ບັນທຶກການເຮັດວຽກ</string>
+    <string name="app_version">Photo Booth Sony ເວີຊັນ %s · ອັບເດດອັດຕະໂນມັດ</string>
+
+    <!-- ຟິວເຕີ -->
+    <string name="filter_none">ບໍ່ໃສ່ຟິວເຕີ</string>
+    <string name="filter_street">ໂທນສະຕຣີດ</string>
+    <string name="filter_bright">ຜິວຂາວ ໜ້າກ້ຽງ</string>
+    <string name="filter_warm">ໂທນອຸ່ນ ຟິມ</string>
+    <string name="filter_mono">ຂາວດຳ</string>
+
+    <!-- ບັນທຶກການເຮັດວຽກ -->
+    <string name="log_server_started">ເປີດເຊີບເວີແລ້ວ ພອດ %d ລໍຖ້າຮູບຈາກກ້ອງ…</string>
+    <string name="log_server_failed">ເປີດເຊີບເວີບໍ່ໄດ້: %s</string>
+    <string name="log_server_stopped">ປິດເຊີບເວີແລ້ວ</string>
+    <string name="log_skip_nonjpeg">ຂ້າມ %s (ບໍ່ແມ່ນ JPEG)</string>
+    <string name="log_received">📷 ໄດ້ຮັບຮູບ %1$s · %2$s ໃນ %3$s ວິ</string>
+    <string name="log_framed">ໃສ່ກອບ%s ແລ້ວ</string>
+    <string name="log_no_frame">ຮູບ%1$s (ຍັງບໍ່ໄດ້ເລືອກກອບ%1$s)</string>
+    <string name="side_land">ແນວນອນ</string>
+    <string name="side_port">ແນວຕັ້ງ</string>
+    <string name="log_process_failed">ໃສ່ກອບບໍ່ສຳເລັດ: %s</string>
+    <string name="log_no_dest">ຍັງບໍ່ໄດ້ເລືອກບ່ອນອັບ ຮູບເກັບໄວ້ໃນມືຖືເທົ່ານັ້ນ</string>
+    <string name="log_gallery_failed">ບັນທຶກລົງຄັງຮູບບໍ່ໄດ້: %s</string>
+    <string name="notif_title">Photo Booth ກຳລັງເຮັດວຽກ</string>
+    <string name="notif_text">ລໍຖ້າຮູບຈາກກ້ອງ ແລ້ວໃສ່ກອບ ແລະ ອັບໂຫຼດ</string>
+    <string name="log_camera_connected">ກ້ອງເຊື່ອມຕໍ່ແລ້ວ (%s)</string>
+    <string name="log_camera_bad_login">ກ້ອງໃສ່ຊື່ຜູ້ໃຊ້ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກ</string>
+    <string name="log_ftp_error">FTP ຜິດພາດ: %s</string>
+    <string name="log_receive_failed">ຮັບໄຟລ໌ບໍ່ສຳເລັດ: %s</string>
+    <string name="log_ftp_unsupported">ກ້ອງສົ່ງຄຳສັ່ງ FTP ທີ່ແອັບຍັງບໍ່ຮອງຮັບ: %s</string>
+    <string name="log_low_mem">ແຣມບໍ່ພໍ ຫຍໍ້ຮູບເຫຼືອ 4000px</string>
+    <string name="err_read_image">ອ່ານໄຟລ໌ຮູບບໍ່ໄດ້</string>
+    <string name="err_decode_image">ຖອດລະຫັດຮູບບໍ່ໄດ້</string>
+    <string name="log_upload_drive_ok">✅ ອັບຂຶ້ນ Drive ແລ້ວ: %1$s (%2$s)</string>
+    <string name="log_upload_pc_ok">✅ ສົ່ງເຂົ້າຄອມແລ້ວ: %s</string>
+    <string name="log_upload_fail_retry">⚠ ອັບ %1$s ບໍ່ໄດ້: %2$s (ຈະລອງໃໝ່)</string>
+    <string name="log_net_retry">ເນັດມີບັນຫາ ຈະລອງອັບ %1$s ໃໝ່ (%2$s)</string>
+    <string name="log_upload_gave_up">ຍົກເລີກອັບໂຫຼດ %s ຫຼັງລອງຫຼາຍເທື່ອ</string>
+    <string name="log_google_auth_retry">ຂໍສິດ Google ບໍ່ສຳເລັດ ຈະລອງໃໝ່: %s</string>
+    <string name="log_drive_folder_404">ບໍ່ພົບໂຟນເດີໃນ Drive ກວດລິ້ງອີກຄັ້ງ</string>
+    <string name="log_drive_http">Drive ຕອບກັບ %1$d: %2$s</string>
+    <string name="log_pc_fail">ສົ່ງເຂົ້າຄອມບໍ່ໄດ້: %s (ຈະລອງໃໝ່)</string>
+    <string name="err_needs_consent">ຕ້ອງກົດເຊື່ອມ Google Drive ໃນແອັບໃໝ່</string>
+    <string name="err_no_token">ບໍ່ໄດ້ຮັບ token</string>
+    <string name="explain_developer">ຕັ້ງຄ່າ Google Cloud ບໍ່ຄົບ (DEVELOPER_ERROR) ໃຫ້ໃຊ້ວິທີລິ້ງ Apps Script ແທນ</string>
+    <string name="explain_no_net">ບໍ່ມີອິນເຕີເນັດ</string>
+    <string name="explain_cancel">ຍົກເລີກການເຊື່ອມຕໍ່</string>
+    <string name="explain_unregistered">ແອັບຍັງບໍ່ໄດ້ລົງທະບຽນໃນ Google Cloud (UNREGISTERED_ON_API_CONSOLE) ໃຫ້ໃຊ້ວິທີລິ້ງ Apps Script ແທນ</string>
+    <string name="explain_code">ລະຫັດ %1$s: %2$s</string>
+    <string name="err_script_no_location">Apps Script ບໍ່ສົ່ງລິ້ງຜົນລັບກັບມາ</string>
+    <string name="err_script_bad">Apps Script ຕອບກັບບໍ່ຖືກ: ກວດວ່າ Deploy ເປັນ Web app ແລະ ຕັ້ງ Who has access = Anyone ແລ້ວ</string>
+    <string name="log_update_waiting">🔄 ມີແອັບເວີຊັນໃໝ່ (%d) ຈະຕິດຕັ້ງໃຫ້ເມື່ອກົດຢຸດຮັບຮູບ</string>
+    <string name="log_update_downloading">🔄 ກຳລັງດາວໂຫຼດແອັບເວີຊັນໃໝ່ (%d)…</string>
+    <string name="log_update_installing">🔄 ກຳລັງຕິດຕັ້ງເວີຊັນໃໝ່ (%d)…</string>
+    <string name="err_download_incomplete">ດາວໂຫຼດບໍ່ຄົບ</string>
+    <string name="log_update_confirm_fail">ກົດຢືນຢັນຕິດຕັ້ງອັບເດດບໍ່ໄດ້: %s</string>
+    <string name="log_update_ok">✅ ອັບເດດແອັບແລ້ວ</string>
+    <string name="log_update_fail">ຕິດຕັ້ງອັບເດດບໍ່ສຳເລັດ: %s</string>
+    <string name="log_google_connected">✅ ເຊື່ອມ Google Drive ແລ້ວ</string>
+    <string name="log_google_failed">ເຊື່ອມ Google ບໍ່ສຳເລັດ: %s</string>
+    <string name="log_script_bad_url">ລິ້ງ Apps Script ຕ້ອງຂຶ້ນຕົ້ນດ້ວຍ https://script.google.com/ ແລະ ລົງທ້າຍດ້ວຍ /exec</string>
+    <string name="log_folder_missing">ຍັງບໍ່ໄດ້ໃສ່ລິ້ງໂຟນເດີ</string>
+    <string name="log_testing">ກຳລັງທົດສອບການເຊື່ອມຕໍ່…</string>
+    <string name="log_folder_ok">✅ ພົບໂຟນເດີ “%1$s” ຮູບຈະອັບຂຶ້ນບ່ອນນີ້%2$s</string>
+    <string name="via_script">" (ຜ່ານ Apps Script)"</string>
+    <string name="log_not_connected">ຍັງບໍ່ໄດ້ເຊື່ອມບັນຊີ: ໃສ່ລິ້ງ Apps Script ຫຼື ກົດເຊື່ອມບັນຊີ Google</string>
+    <string name="log_folder_fail">ເຂົ້າໂຟນເດີບໍ່ໄດ້: %s</string>
+    <string name="log_frame_saved">ບັນທຶກກອບ%s ແລ້ວ</string>
+    <string name="log_frame_failed">ບັນທຶກກອບບໍ່ໄດ້: %s</string>
+
+    <!-- ໜ້າເວັບສຳລັບແຂກ -->
+    <string name="web_title">ຮູບຈາກ Photo Booth</string>
+    <string name="web_count">%d ຮູບ</string>
+    <string name="web_download">⬇ ດາວໂຫຼດຮູບ</string>
+    <string name="web_all">ເບິ່ງຮູບທັງໝົດ</string>
+    <string name="web_save_hint">ຖ້າດາວໂຫຼດບໍ່ໄດ້ ໃຫ້ກົດຄ້າງທີ່ຮູບ ແລ້ວເລືອກ ບັນທຶກຮູບ</string>
+    <string name="web_empty">ຍັງບໍ່ມີຮູບ</string>
+    <string name="web_not_found">ບໍ່ພົບຮູບນີ້</string>
 </resources>

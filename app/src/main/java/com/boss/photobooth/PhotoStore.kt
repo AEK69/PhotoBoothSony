@@ -5,13 +5,20 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-/** รายการรูปล่าสุดที่ใส่กรอบแล้ว พร้อมลิงก์ Drive (ถ้าอัปเสร็จ) เก็บไว้ในเครื่อง */
+/** รายการรูปที่ใส่กรอบแล้ว พร้อมลิงก์ Drive / คอม (ถ้าอัปเสร็จ) เก็บไว้ในเครื่อง */
 object PhotoStore {
-    data class Entry(val path: String, val time: Long, val url: String?)
+    data class Entry(val path: String, val time: Long, val url: String?, val pcUrl: String? = null) {
+        val file get() = File(path)
+        /** ชื่อสั้นใช้ในลิงก์หน้าเว็บ เช่น 20261208_101500_DSC01234 */
+        val id: String get() = file.nameWithoutExtension
+        val thumb: File get() = thumbOf(file)
+    }
 
-    private const val MAX = 60
+    private const val MAX = 300
     private val list = mutableListOf<Entry>()
     private var loaded = false
+
+    fun thumbOf(f: File) = File(File(f.parentFile, "thumbs"), f.name)
 
     private fun file(c: Context) = File(c.applicationContext.filesDir, "photos.json")
 
@@ -22,7 +29,10 @@ object PhotoStore {
             val arr = JSONArray(file(c).readText())
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)
-                val e = Entry(o.getString("path"), o.getLong("time"), o.optString("url").ifBlank { null })
+                val e = Entry(
+                    o.getString("path"), o.getLong("time"),
+                    o.optString("url").ifBlank { null }, o.optString("pcUrl").ifBlank { null }
+                )
                 if (File(e.path).exists()) list.add(e)
             }
         }
@@ -30,7 +40,9 @@ object PhotoStore {
 
     private fun save(c: Context) {
         val arr = JSONArray()
-        list.forEach { arr.put(JSONObject().put("path", it.path).put("time", it.time).put("url", it.url ?: "")) }
+        list.forEach {
+            arr.put(JSONObject().put("path", it.path).put("time", it.time).put("url", it.url ?: "").put("pcUrl", it.pcUrl ?: ""))
+        }
         runCatching { file(c).writeText(arr.toString()) }
     }
 
@@ -38,6 +50,8 @@ object PhotoStore {
     fun all(c: Context): List<Entry> = synchronized(this) { ensure(c); list.toList() }
 
     fun find(c: Context, path: String): Entry? = all(c).firstOrNull { it.path == path }
+
+    fun byId(c: Context, id: String): Entry? = all(c).firstOrNull { it.id == id }
 
     fun add(c: Context, f: File) = synchronized(this) {
         ensure(c)
@@ -47,9 +61,13 @@ object PhotoStore {
         save(c)
     }
 
-    fun setUrl(c: Context, path: String, url: String) = synchronized(this) {
+    fun setUrl(c: Context, path: String, url: String) = update(c, path) { it.copy(url = url) }
+
+    fun setPcUrl(c: Context, path: String, url: String) = update(c, path) { it.copy(pcUrl = url) }
+
+    private fun update(c: Context, path: String, f: (Entry) -> Entry) = synchronized(this) {
         ensure(c)
         val i = list.indexOfFirst { it.path == path }
-        if (i >= 0) { list[i] = list[i].copy(url = url); save(c) }
+        if (i >= 0) { list[i] = f(list[i]); save(c) }
     }
 }

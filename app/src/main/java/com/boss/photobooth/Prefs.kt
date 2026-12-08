@@ -29,9 +29,42 @@ object Prefs {
     fun setFtp(c: Context, user: String, pass: String, port: Int) =
         sp(c).edit().putString("ftpUser", user).putString("ftpPass", pass).putInt("ftpPort", port).apply()
 
-    /** ขนาดด้านยาวสุดของรูปที่อัปโหลด (พิกเซล) 0 = ขนาดเต็มจากกล้อง */
-    fun maxEdge(c: Context): Int = sp(c).getInt("maxEdge", 0)
-    fun setMaxEdge(c: Context, v: Int) = sp(c).edit().putInt("maxEdge", v).apply()
+    /** ขนาดด้านยาวสุดของรูป (พิกเซล) 0 = ขนาดเต็มจากกล้อง · ค่าเริ่มต้น 3000 อัปไวและยังคมชัด */
+    fun maxEdge(c: Context): Int = sp(c).getInt("edge", 3000)
+    fun setMaxEdge(c: Context, v: Int) = sp(c).edit().putInt("edge", v).apply()
+
+    /** ภาษาแอป: "lo" ลาว, "th" ไทย */
+    fun lang(c: Context): String = sp(c).getString("lang", "") ?: ""
+    fun setLang(c: Context, v: String) = sp(c).edit().putString("lang", v).apply()
+
+    // ---------- ที่เก็บรูป ----------
+    fun saveGallery(c: Context) = sp(c).getBoolean("saveGallery", true)
+    fun setSaveGallery(c: Context, v: Boolean) = sp(c).edit().putBoolean("saveGallery", v).apply()
+
+    fun useDrive(c: Context) = sp(c).getBoolean("useDrive", true)
+    fun setUseDrive(c: Context, v: Boolean) = sp(c).edit().putBoolean("useDrive", v).apply()
+
+    /** อัปขึ้น Drive ได้จริงหรือไม่ (เปิดใช้ + ใส่โฟลเดอร์แล้ว) */
+    fun driveReady(c: Context) = useDrive(c) && folderId(c).isNotBlank()
+
+    fun usePc(c: Context) = sp(c).getBoolean("usePc", false)
+    fun setUsePc(c: Context, v: Boolean) = sp(c).edit().putBoolean("usePc", v).apply()
+
+    /** ที่อยู่คอม เช่น 192.168.1.10:8787 */
+    fun pcAddr(c: Context): String = sp(c).getString("pcAddr", "") ?: ""
+    fun setPcAddr(c: Context, v: String) = sp(c).edit().putString("pcAddr", v).apply()
+    fun pcName(c: Context): String = sp(c).getString("pcName", "") ?: ""
+    fun setPcName(c: Context, v: String) = sp(c).edit().putString("pcName", v).apply()
+    fun pcReady(c: Context) = usePc(c) && pcAddr(c).isNotBlank()
+
+    /** QR ใช้ลิงก์: auto / drive / local */
+    fun qrMode(c: Context): String = sp(c).getString("qrMode", "auto") ?: "auto"
+    fun setQrMode(c: Context, v: String) = sp(c).edit().putString("qrMode", v).apply()
+
+    fun wifiSsid(c: Context): String = sp(c).getString("wifiSsid", "") ?: ""
+    fun wifiPass(c: Context): String = sp(c).getString("wifiPass", "") ?: ""
+    fun setWifi(c: Context, ssid: String, pass: String) =
+        sp(c).edit().putString("wifiSsid", ssid).putString("wifiPass", pass).apply()
 
     fun filter(c: Context): PhotoFilter =
         runCatching { PhotoFilter.valueOf(sp(c).getString("filter", "NONE")!!) }.getOrDefault(PhotoFilter.NONE)

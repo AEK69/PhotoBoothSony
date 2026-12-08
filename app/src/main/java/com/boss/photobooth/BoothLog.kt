@@ -15,6 +15,10 @@ object BoothLog {
         fun onLog(line: String)
         fun onPhoto(file: File)
         fun onUploaded(file: File, url: String) {}
+        /** สถานะเน็ต / คิวอัปโหลดเปลี่ยน */
+        fun onNet() {}
+        /** ข้อความแจ้งเตือนสำคัญ (เช่น เน็ตหลุด) แสดงเป็นแถบบนหน้าจอ */
+        fun onAlert(msg: String) {}
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -39,6 +43,14 @@ object BoothLog {
 
     fun uploaded(file: File, url: String) {
         main.post { listeners.forEach { it.onUploaded(file, url) } }
+    }
+
+    fun net() {
+        main.post { listeners.forEach { it.onNet() } }
+    }
+
+    fun alert(msg: String) {
+        main.post { listeners.forEach { it.onAlert(msg) } }
     }
 
     fun photo(file: File) {

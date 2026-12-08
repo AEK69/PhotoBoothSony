@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
 object DriveApi {
     private const val DRIVE_SCOPE = "https://www.googleapis.com/auth/drive"
 
-    class NeedsUserConsent : Exception("ต้องกดเชื่อมต่อ Google Drive ในแอปใหม่")
+    class NeedsUserConsent : Exception(App.s(R.string.err_needs_consent))
 
     fun authRequest(): AuthorizationRequest =
         AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(DRIVE_SCOPE))).build()
@@ -28,15 +28,14 @@ object DriveApi {
     fun explain(e: Throwable): String {
         val api = (e as? ApiException) ?: (e.cause as? ApiException)
         return when (api?.statusCode) {
-            10 -> "ตั้งค่า Google Cloud ไม่ครบ (DEVELOPER_ERROR): ต้องสร้าง OAuth client แบบ Android ที่ package com.boss.photobooth และ SHA-1 ตาม README " +
-                    "หรือใช้วิธีลิงก์ Apps Script แทน (ง่ายกว่า ไม่ต้องตั้ง Google Cloud)"
-            7 -> "ไม่มีอินเทอร์เน็ต"
+            10 -> App.s(R.string.explain_developer)
+            7 -> App.s(R.string.explain_no_net)
             8 -> if (api?.message?.contains("UNREGISTERED_ON_API_CONSOLE") == true)
-                "แอปยังไม่ได้ลงทะเบียนใน Google Cloud (UNREGISTERED_ON_API_CONSOLE) ให้ใช้วิธีลิงก์ Apps Script แทน"
-            else "รหัส 8: ${api?.message}"
-            16, 12501 -> "ยกเลิกการเชื่อมต่อ"
+                App.s(R.string.explain_unregistered)
+            else App.s(R.string.explain_code, "8", api?.message ?: "")
+            16, 12501 -> App.s(R.string.explain_cancel)
             null -> e.message ?: e.toString()
-            else -> "รหัส ${api?.statusCode}: ${api?.message}"
+            else -> App.s(R.string.explain_code, api?.statusCode.toString(), api?.message ?: "")
         }
     }
 
@@ -44,7 +43,7 @@ object DriveApi {
     fun token(ctx: Context): String {
         val result = Tasks.await(Identity.getAuthorizationClient(ctx).authorize(authRequest()), 30, TimeUnit.SECONDS)
         if (result.hasResolution()) throw NeedsUserConsent()
-        return result.accessToken ?: throw IOException("ไม่ได้รับ token")
+        return result.accessToken ?: throw IOException(App.s(R.string.err_no_token))
     }
 
     /** คืนชื่อโฟลเดอร์ ถ้าเข้าถึงไม่ได้จะ throw */
@@ -100,7 +99,7 @@ object DriveApi {
         val code = c.responseCode
         var id: String? = null
         if (code !in 200..299) {
-            BoothLog.log("Drive ตอบกลับ $code: ${c.errorStream?.bufferedReader()?.readText()?.take(200)}")
+            BoothLog.log(App.s(R.string.log_drive_http, code, c.errorStream?.bufferedReader()?.readText()?.take(200) ?: ""))
         } else {
             id = runCatching { JSONObject(c.inputStream.bufferedReader().readText()).optString("id") }.getOrNull()
         }

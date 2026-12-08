@@ -10,12 +10,14 @@ import android.graphics.Shader
 import kotlin.random.Random
 
 /** ฟิลเตอร์โทนสีที่เลือกได้ในแอป */
-enum class PhotoFilter(val label: String) {
-    NONE("ไม่ใส่ฟิลเตอร์"),
-    STREET("โทนสตรีต"),
-    BRIGHT_SKIN("ผิวขาว หน้าเนียน"),
-    WARM_FILM("โทนอุ่น ฟิล์ม"),
-    MONO("ขาวดำ");
+enum class PhotoFilter(val labelRes: Int) {
+    NONE(R.string.filter_none),
+    STREET(R.string.filter_street),
+    BRIGHT_SKIN(R.string.filter_bright),
+    WARM_FILM(R.string.filter_warm),
+    MONO(R.string.filter_mono);
+
+    val label: String get() = App.s(labelRes)
 
     /** ส่วนปรับสี ใช้ตอนวาดรูปจากกล้องลงภาพผลลัพธ์ */
     fun colorMatrix(): ColorMatrix? = when (this) {

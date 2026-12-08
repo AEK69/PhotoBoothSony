@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/qrRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#FFFFFF"
@@ -10,45 +11,105 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="สแกนเพื่อรับรูป"
+        android:gravity="center"
+        android:text="@string/qr_title"
         android:textColor="#111111"
         android:textSize="30sp"
         android:textStyle="bold" />
 
     <TextView
+        android:id="@+id/qrHint"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:gravity="center"
-        android:text="เปิดกล้องมือถือ ส่องที่ QR แล้วกดดาวน์โหลด"
+        android:text="@string/qr_hint_online"
         android:textColor="#555555"
         android:textSize="16sp" />
+
+    <LinearLayout
+        android:id="@+id/wifiBox"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/qrWifi"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:contentDescription="Wi-Fi QR"
+            android:scaleType="fitCenter" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/qr_step1"
+                android:textColor="#111111"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/wifiInfo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#333333"
+                android:textSize="15sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/qr_step2"
+                android:textColor="#111111"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
 
     <ImageView
         android:id="@+id/qrBig"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         android:layout_weight="1"
         android:adjustViewBounds="true"
         android:contentDescription="QR Code"
-        android:maxWidth="520dp"
+        android:maxWidth="560dp"
         android:scaleType="fitCenter" />
+
+    <TextView
+        android:id="@+id/qrLocalHint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="@string/qr_local_hint"
+        android:textColor="#B3261E"
+        android:textSize="14sp"
+        android:visibility="gone" />
 
     <ImageView
         android:id="@+id/qrPhoto"
         android:layout_width="wrap_content"
-        android:layout_height="140dp"
-        android:layout_marginTop="16dp"
+        android:layout_height="120dp"
+        android:layout_marginTop="12dp"
         android:adjustViewBounds="true"
-        android:contentDescription="รูป"
+        android:contentDescription="@string/photo_desc"
         android:scaleType="fitCenter" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnClose"
         android:layout_width="match_parent"
         android:layout_height="60dp"
-        android:layout_marginTop="16dp"
-        android:text="ปิด"
+        android:layout_marginTop="12dp"
+        android:text="@string/btn_close"
         android:textSize="17sp" />
 </LinearLayout>

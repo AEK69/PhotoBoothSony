@@ -35,7 +35,7 @@ object FrameProcessor {
         } catch (oom: OutOfMemoryError) {
             // เครื่องแรมไม่พอสำหรับไฟล์เต็ม ลองใหม่ที่ด้านยาว 4000 พิกเซล
             System.gc()
-            BoothLog.log("แรมไม่พอ ย่อรูปเหลือ 4000px")
+            BoothLog.log(App.s(R.string.log_low_mem))
             render(context, input, outDir, filter, 4000)
         }
     }
@@ -51,7 +51,7 @@ object FrameProcessor {
 
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(input.absolutePath, bounds)
-        require(bounds.outWidth > 0 && bounds.outHeight > 0) { "อ่านไฟล์รูปไม่ได้" }
+        require(bounds.outWidth > 0 && bounds.outHeight > 0) { App.s(R.string.err_read_image) }
         val srcLong = max(bounds.outWidth, bounds.outHeight)
         val target = if (maxLongEdge <= 0) srcLong else min(maxLongEdge, srcLong)
         var sample = 1
@@ -60,7 +60,7 @@ object FrameProcessor {
         val src = BitmapFactory.decodeFile(
             input.absolutePath,
             BitmapFactory.Options().apply { inSampleSize = sample; inPreferredConfig = Bitmap.Config.ARGB_8888 }
-        ) ?: error("ถอดรหัสรูปไม่ได้")
+        ) ?: error(App.s(R.string.err_decode_image))
 
         val scale = target.toFloat() / max(src.width, src.height)
         val sideways = rotation == 90 || rotation == 270
@@ -99,7 +99,16 @@ object FrameProcessor {
         outDir.mkdirs()
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         val outFile = File(outDir, "${stamp}_${input.nameWithoutExtension}.jpg")
-        FileOutputStream(outFile).use { out.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+        FileOutputStream(outFile).buffered(256 * 1024).use { out.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+        // รูปย่อสำหรับหน้าเว็บ / แถบรูปก่อนหน้า (โหลดเร็ว)
+        runCatching {
+            val ts = 480f / max(outW, outH)
+            val t = Bitmap.createScaledBitmap(out, (outW * ts).roundToInt(), (outH * ts).roundToInt(), true)
+            val tf = PhotoStore.thumbOf(outFile)
+            tf.parentFile?.mkdirs()
+            FileOutputStream(tf).use { t.compress(Bitmap.CompressFormat.JPEG, 80, it) }
+            t.recycle()
+        }
         out.recycle()
 
         // เก็บวันที่ถ่ายเดิมไว้ในไฟล์ใหม่

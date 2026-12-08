@@ -27,7 +27,7 @@ class MiniFtpServer(
     private val user: String,
     private val password: String,
     private val root: File,
-    private val onFileReceived: (File) -> Unit,
+    private val onFileReceived: (File, Long) -> Unit,
 ) {
     @Volatile private var serverSocket: ServerSocket? = null
     private val sessions = CopyOnWriteArraySet<Session>()
@@ -36,6 +36,7 @@ class MiniFtpServer(
         root.mkdirs()
         val ss = ServerSocket()
         ss.reuseAddress = true
+        ss.receiveBufferSize = 1024 * 1024
         ss.bind(InetSocketAddress(port))
         serverSocket = ss
         thread(name = "ftp-accept", isDaemon = true) {
@@ -46,7 +47,7 @@ class MiniFtpServer(
                     sessions.add(session)
                     thread(name = "ftp-session", isDaemon = true) { session.run() }
                 } catch (e: IOException) {
-                    if (!ss.isClosed) BoothLog.log("FTP error: ${e.message}")
+                    if (!ss.isClosed) BoothLog.log(App.s(R.string.log_ftp_error, e.message ?: ""))
                 }
             }
         }
@@ -138,7 +139,10 @@ class MiniFtpServer(
         private fun openPassive(): Int {
             closeQuietly(passive)
             activeAddr = null
-            val ps = ServerSocket(0)
+            val ps = ServerSocket()
+            ps.reuseAddress = true
+            ps.receiveBufferSize = 1024 * 1024 // บัฟเฟอร์ใหญ่ รับรูปจากกล้องได้เร็วขึ้น
+            ps.bind(InetSocketAddress(0))
             ps.soTimeout = 20000
             passive = ps
             return ps.localPort
@@ -156,10 +160,10 @@ class MiniFtpServer(
                 "PASS" -> {
                     if (pendingUser == user && arg == password) {
                         loggedIn = true
-                        BoothLog.log("กล้องเชื่อมต่อแล้ว (${control.inetAddress.hostAddress})")
+                        BoothLog.log(App.s(R.string.log_camera_connected, control.inetAddress.hostAddress ?: ""))
                         reply("230 Logged in")
                     } else {
-                        BoothLog.log("กล้องใส่ชื่อผู้ใช้หรือรหัสผ่านไม่ถูก")
+                        BoothLog.log(App.s(R.string.log_camera_bad_login))
                         reply("530 Login incorrect")
                     }
                 }
@@ -239,7 +243,7 @@ class MiniFtpServer(
                 "ABOR" -> reply("226 Aborted")
                 "QUIT" -> { reply("221 Bye"); return false }
                 else -> {
-                    BoothLog.log("กล้องส่งคำสั่ง FTP ที่แอปยังไม่รองรับ: $cmd")
+                    BoothLog.log(App.s(R.string.log_ftp_unsupported, cmd))
                     reply("502 Command not implemented")
                 }
             }
@@ -252,23 +256,25 @@ class MiniFtpServer(
             val offset = restOffset
             restOffset = 0
             reply("150 Ready to receive")
+            val t0 = System.currentTimeMillis()
             try {
                 openData().use { ds ->
                     ds.soTimeout = 60000
+                    ds.receiveBufferSize = 1024 * 1024
                     if (append || offset > 0) {
                         if (offset > 0) RandomAccessFile(target, "rw").use { it.setLength(offset) }
-                        FileOutputStream(target, true).use { fos -> ds.getInputStream().copyTo(fos, 64 * 1024) }
+                        FileOutputStream(target, true).use { fos -> ds.getInputStream().copyTo(fos, 256 * 1024) }
                     } else {
                         val tmp = File(target.parentFile, ".part_" + target.name)
-                        FileOutputStream(tmp).use { fos -> ds.getInputStream().copyTo(fos, 64 * 1024) }
+                        FileOutputStream(tmp).use { fos -> ds.getInputStream().copyTo(fos, 256 * 1024) }
                         target.delete()
                         if (!tmp.renameTo(target)) throw IOException("rename failed")
                     }
                 }
                 reply("226 Transfer complete")
-                onFileReceived(target)
+                onFileReceived(target, System.currentTimeMillis() - t0)
             } catch (e: IOException) {
-                BoothLog.log("รับไฟล์ไม่สำเร็จ: ${e.message}")
+                BoothLog.log(App.s(R.string.log_receive_failed, e.message ?: ""))
                 reply("426 Transfer failed")
             }
         }

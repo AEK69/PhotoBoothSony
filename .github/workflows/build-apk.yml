@@ -8,7 +8,7 @@ concurrency:
   group: release-latest
   cancel-in-progress: false
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,12 +25,44 @@ jobs:
           echo "${GITHUB_RUN_NUMBER}" > version.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: PhotoBoothSony-apk
-          path: PhotoBoothSony.apk
-      # ไฟล์ APK ล่าสุดจะอยู่ที่หน้า Releases ดาวน์โหลดจากมือถือได้ตรง ๆ
-      - name: Publish latest APK
+          name: apk
+          path: |
+            PhotoBoothSony.apk
+            version.txt
+
+  # โปรแกรมคอม Windows: ເກັບຮູບໃນຄອມ ແລ້ວໃຫ້ແຂກສະແກນ QR ໂຫຼດຮູບ
+  windows:
+    runs-on: windows-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller
+      - run: pyinstaller --onefile --console --name PhotoBoothPC pc/photobooth_pc.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc
+          path: dist/PhotoBoothPC.exe
+
+  # ไฟล์ล่าสุดจะอยู่ที่หน้า Releases (แอปในมือถืออัปเดตเองจาก version.txt)
+  release:
+    needs: [android, windows]
+    if: always() && needs.android.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish latest
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
+          ls -la out
+          FILES="out/PhotoBoothSony.apk out/version.txt"
+          [ -f out/PhotoBoothPC.exe ] && FILES="$FILES out/PhotoBoothPC.exe"
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest PhotoBoothSony.apk version.txt --title "Photo Booth Sony (ล่าสุด)" --notes "เวอร์ชัน ${GITHUB_RUN_NUMBER} — ดาวน์โหลด PhotoBoothSony.apk แล้วกดติดตั้งบนมือถือ Android (เวอร์ชันถัดไปแอปจะอัปเดตเอง)" --target "${GITHUB_SHA}"
+          gh release create latest $FILES --title "Photo Booth Sony (ล่าสุด)" --notes "เวอร์ชัน ${GITHUB_RUN_NUMBER} — มือถือ Android: PhotoBoothSony.apk · คอม Windows: PhotoBoothPC.exe (เก็บรูปในคอม + QR ให้แขกโหลด)" --target "${GITHUB_SHA}"

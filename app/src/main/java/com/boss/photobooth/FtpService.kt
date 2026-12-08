@@ -5,15 +5,18 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Environment
 import android.os.IBinder
 import android.os.PowerManager
+import android.provider.MediaStore
 import androidx.core.app.NotificationCompat
 import java.io.File
 import java.io.IOException
+import java.util.Locale
 import java.util.concurrent.Executors
 
 /** บริการเบื้องหลัง: เปิดเซิร์ฟเวอร์ FTP รอรูปจากกล้อง แล้วใส่กรอบ + อัปโหลด */
@@ -48,35 +51,65 @@ class FtpService : Service() {
             s.start()
             server = s
             running = true
-            BoothLog.log("เปิดเซิร์ฟเวอร์แล้ว พอร์ต ${Prefs.ftpPort(this)} รอรูปจากกล้อง…")
+            BoothLog.log(App.s(R.string.log_server_started, Prefs.ftpPort(this)))
+            LocalServer.ensure(this)
         } catch (e: IOException) {
-            BoothLog.log("เปิดเซิร์ฟเวอร์ไม่ได้: ${e.message}")
+            BoothLog.log(App.s(R.string.log_server_failed, e.message ?: ""))
             stopSelf()
         }
         return START_STICKY
     }
 
-    private fun onReceived(file: File) {
+    private fun onReceived(file: File, ms: Long) {
         val ext = file.extension.lowercase()
         if (ext != "jpg" && ext != "jpeg") {
-            BoothLog.log("ข้าม ${file.name} (ไม่ใช่ JPEG)")
+            BoothLog.log(App.s(R.string.log_skip_nonjpeg, file.name))
             return
         }
-        BoothLog.log("📷 ได้รับรูป ${file.name}")
+        val mb = String.format(Locale.US, "%.1f MB", file.length() / 1_000_000.0)
+        BoothLog.log(App.s(R.string.log_received, file.name, mb, String.format(Locale.US, "%.1f", ms / 1000.0)))
         worker.execute {
             try {
                 val outDir = File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "framed")
                 val r = FrameProcessor.process(this, file, outDir, Prefs.filter(this), Prefs.maxEdge(this))
-                val side = if (r.landscape) "แนวนอน" else "แนวตั้ง"
-                BoothLog.log(if (r.framed) "ใส่กรอบ$side แล้ว" else "รูป$side (ยังไม่ได้เลือกกรอบ$side)")
+                val side = App.s(if (r.landscape) R.string.side_land else R.string.side_port)
+                BoothLog.log(if (r.framed) App.s(R.string.log_framed, side) else App.s(R.string.log_no_frame, side))
                 PhotoStore.add(this, r.file)
                 BoothLog.photo(r.file)
-                val folder = Prefs.folderId(this)
-                if (folder.isBlank()) BoothLog.log("ยังไม่ได้ใส่ลิงก์โฟลเดอร์ Drive จึงยังไม่อัปโหลด")
-                else UploadWorker.enqueue(this, r.file, folder)
+                dispatch(r.file)
             } catch (t: Throwable) {
-                BoothLog.log("ใส่กรอบไม่สำเร็จ: ${t.message}")
+                BoothLog.log(App.s(R.string.log_process_failed, t.message ?: ""))
             }
+        }
+    }
+
+    /** ส่งรูปไปยังที่เก็บที่เลือกไว้ */
+    private fun dispatch(f: File) {
+        var any = false
+        if (Prefs.saveGallery(this)) { any = true; saveToGallery(f) }
+        if (Prefs.driveReady(this)) { any = true; UploadWorker.enqueueDrive(this, f, Prefs.folderId(this)) }
+        if (Prefs.pcReady(this)) { any = true; UploadWorker.enqueuePc(this, f) }
+        if (!any) BoothLog.log(App.s(R.string.log_no_dest))
+    }
+
+    /** บันทึกลงคลังรูปของมือถือ (แอป Gallery / Photos → อัลบั้ม PhotoBooth) */
+    private fun saveToGallery(f: File) {
+        if (Build.VERSION.SDK_INT < 29) return
+        try {
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, f.name)
+                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/PhotoBooth")
+                put(MediaStore.Images.Media.IS_PENDING, 1)
+            }
+            val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                ?: throw java.io.IOException("insert failed")
+            contentResolver.openOutputStream(uri)!!.use { os -> f.inputStream().use { it.copyTo(os, 256 * 1024) } }
+            values.clear()
+            values.put(MediaStore.Images.Media.IS_PENDING, 0)
+            contentResolver.update(uri, values, null, null)
+        } catch (e: Exception) {
+            BoothLog.log(App.s(R.string.log_gallery_failed, e.message ?: ""))
         }
     }
 
@@ -90,8 +123,8 @@ class FtpService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_camera)
-            .setContentTitle("Photo Booth ทำงานอยู่")
-            .setContentText("รอรูปจากกล้อง แล้วใส่กรอบและอัปขึ้น Google Drive")
+            .setContentTitle(App.s(R.string.notif_title))
+            .setContentText(App.s(R.string.notif_text))
             .setContentIntent(open)
             .setOngoing(true)
             .build()
@@ -103,7 +136,7 @@ class FtpService : Service() {
         running = false
         worker.shutdown()
         wakeLock?.let { if (it.isHeld) it.release() }
-        BoothLog.log("ปิดเซิร์ฟเวอร์แล้ว")
+        BoothLog.log(App.s(R.string.log_server_stopped))
         super.onDestroy()
     }
 }

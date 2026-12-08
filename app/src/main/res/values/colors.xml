@@ -9,4 +9,5 @@
     <color name="booth_on_accent">#0A1A33</color>
     <color name="booth_green">#3DDC84</color>
     <color name="booth_red">#FF5C5C</color>
+    <color name="booth_amber">#FFB020</color>
 </resources>

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
@@ -13,22 +14,27 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.materialswitch.MaterialSwitch
 import java.io.File
 import kotlin.concurrent.thread
 
-/** หน้าตั้งค่า: Google Drive, กรอบรูป, FTP และบันทึกการทำงาน */
+/** หน้าตั้งค่า: ภาษา, ที่เก็บรูป/QR, Google Drive, คอม, กรอบรูป, ขนาดรูป, FTP และบันทึกการทำงาน */
 class SettingsActivity : AppCompatActivity(), BoothLog.Listener {
 
     private lateinit var scriptInput: EditText
     private lateinit var folderInput: EditText
+    private lateinit var pcInput: EditText
+    private lateinit var wifiSsid: EditText
+    private lateinit var wifiPass: EditText
     private lateinit var ftpUser: EditText
     private lateinit var ftpPass: EditText
     private lateinit var ftpPort: EditText
-    private lateinit var maxEdge: EditText
     private lateinit var thumbLandscape: ImageView
     private lateinit var thumbPortrait: ImageView
     private lateinit var addresses: TextView
     private lateinit var driveState: TextView
+    private lateinit var pcState: TextView
     private lateinit var logView: TextView
 
     private val pickLandscape = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -40,53 +46,75 @@ class SettingsActivity : AppCompatActivity(), BoothLog.Listener {
     private val googleConsent = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { res ->
         try {
             Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(res.data)
-            BoothLog.log("✅ เชื่อมต่อ Google Drive แล้ว")
+            BoothLog.log(getString(R.string.log_google_connected))
         } catch (e: Exception) {
-            BoothLog.log("เชื่อมต่อ Google ไม่สำเร็จ: ${DriveApi.explain(e)}")
+            BoothLog.log(getString(R.string.log_google_failed, DriveApi.explain(e)))
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
+        val content = findViewById<View>(R.id.content)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            // จอกว้าง (แท็บเล็ต / แนวนอน): จัดเนื้อหาไว้ตรงกลาง ไม่ให้ยืดเต็มจอ
+            val maxW = resources.getDimensionPixelSize(R.dimen.settings_max)
+            val avail = v.width - bars.left - bars.right
+            val side = if (avail > maxW) (avail - maxW) / 2 else 0
+            val pad = (16 * resources.displayMetrics.density).toInt()
+            content.setPadding(pad + side, pad, pad + side, pad)
             insets
+        }
+        findViewById<View>(R.id.root).addOnLayoutChangeListener { v, l, _, r, _, oldL, _, oldR, _ ->
+            if (r - l != oldR - oldL) ViewCompat.requestApplyInsets(v)
         }
 
         scriptInput = findViewById(R.id.scriptInput)
         folderInput = findViewById(R.id.folderInput)
+        pcInput = findViewById(R.id.pcInput)
+        wifiSsid = findViewById(R.id.wifiSsid)
+        wifiPass = findViewById(R.id.wifiPass)
         ftpUser = findViewById(R.id.ftpUser)
         ftpPass = findViewById(R.id.ftpPass)
         ftpPort = findViewById(R.id.ftpPort)
-        maxEdge = findViewById(R.id.maxEdge)
         thumbLandscape = findViewById(R.id.thumbLandscape)
         thumbPortrait = findViewById(R.id.thumbPortrait)
         addresses = findViewById(R.id.addresses)
         driveState = findViewById(R.id.driveState)
+        pcState = findViewById(R.id.pcState)
         logView = findViewById(R.id.log)
 
         scriptInput.setText(Prefs.scriptUrl(this))
         folderInput.setText(Prefs.folderId(this))
+        pcInput.setText(Prefs.pcAddr(this))
+        wifiSsid.setText(Prefs.wifiSsid(this))
+        wifiPass.setText(Prefs.wifiPass(this))
         ftpUser.setText(Prefs.ftpUser(this))
         ftpPass.setText(Prefs.ftpPass(this))
         ftpPort.setText(Prefs.ftpPort(this).toString())
-        maxEdge.setText(Prefs.maxEdge(this).toString())
-        findViewById<TextView>(R.id.appVersion).text = "Photo Booth Sony เวอร์ชัน ${BuildConfig.VERSION_NAME} · อัปเดตอัตโนมัติ"
+        findViewById<TextView>(R.id.appVersion).text = getString(R.string.app_version, BuildConfig.VERSION_NAME)
 
-        findViewById<android.view.View>(R.id.btnBack).setOnClickListener { finish() }
-        findViewById<android.view.View>(R.id.btnLandscape).setOnClickListener { pickLandscape.launch(arrayOf("image/png")) }
-        findViewById<android.view.View>(R.id.btnPortrait).setOnClickListener { pickPortrait.launch(arrayOf("image/png")) }
-        findViewById<android.view.View>(R.id.btnGoogle).setOnClickListener { connectGoogle() }
-        findViewById<android.view.View>(R.id.btnFolder).setOnClickListener { saveAndTestFolder() }
-        findViewById<android.view.View>(R.id.btnHelp).setOnClickListener {
+        findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
+        findViewById<View>(R.id.btnLandscape).setOnClickListener { pickLandscape.launch(arrayOf("image/png")) }
+        findViewById<View>(R.id.btnPortrait).setOnClickListener { pickPortrait.launch(arrayOf("image/png")) }
+        findViewById<View>(R.id.btnGoogle).setOnClickListener { connectGoogle() }
+        findViewById<View>(R.id.btnFolder).setOnClickListener { saveAndTestFolder() }
+        findViewById<View>(R.id.btnPcFind).setOnClickListener { findPc() }
+        findViewById<View>(R.id.btnPcTest).setOnClickListener { testPc(PcUpload.normalize(pcInput.text.toString())) }
+        findViewById<View>(R.id.btnHelp).setOnClickListener {
             runCatching {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/AEK69/PhotoBoothSony#readme")))
             }
         }
+
+        setupLanguage()
+        setupStorage()
+        setupSize()
         refreshFrames()
         refreshDriveState()
+        refreshPcState()
     }
 
     override fun onResume() {
@@ -98,7 +126,7 @@ class SettingsActivity : AppCompatActivity(), BoothLog.Listener {
 
     override fun onPause() {
         BoothLog.removeListener(this)
-        saveFtpSettings()
+        saveTextSettings()
         super.onPause()
     }
 
@@ -109,37 +137,135 @@ class SettingsActivity : AppCompatActivity(), BoothLog.Listener {
 
     override fun onPhoto(file: File) {}
 
+    // ---------- ภาษา ----------
+
+    private fun setupLanguage() {
+        val g = findViewById<MaterialButtonToggleGroup>(R.id.langGroup)
+        g.check(if (Prefs.lang(this) == "th") R.id.btnLangTh else R.id.btnLangLo)
+        g.addOnButtonCheckedListener { _, id, checked ->
+            if (!checked) return@addOnButtonCheckedListener
+            val tag = if (id == R.id.btnLangTh) "th" else "lo"
+            if (tag != Prefs.lang(this)) {
+                saveTextSettings()
+                App.setLanguage(this, tag) // หน้าจอจะโหลดใหม่เป็นภาษาที่เลือก
+            }
+        }
+    }
+
+    // ---------- ที่เก็บรูป / QR ----------
+
+    private fun setupStorage() {
+        val sg = findViewById<MaterialSwitch>(R.id.swGallery)
+        val sd = findViewById<MaterialSwitch>(R.id.swDrive)
+        val sp = findViewById<MaterialSwitch>(R.id.swPc)
+        sg.isChecked = Prefs.saveGallery(this)
+        sd.isChecked = Prefs.useDrive(this)
+        sp.isChecked = Prefs.usePc(this)
+        sg.setOnCheckedChangeListener { _, v -> Prefs.setSaveGallery(this, v) }
+        sd.setOnCheckedChangeListener { _, v -> Prefs.setUseDrive(this, v); refreshDriveState() }
+        sp.setOnCheckedChangeListener { _, v -> Prefs.setUsePc(this, v); refreshPcState() }
+
+        val g = findViewById<MaterialButtonToggleGroup>(R.id.qrModeGroup)
+        g.check(when (Prefs.qrMode(this)) { "drive" -> R.id.qrDrive; "local" -> R.id.qrLocal; else -> R.id.qrAuto })
+        g.addOnButtonCheckedListener { _, id, checked ->
+            if (checked) Prefs.setQrMode(this, when (id) { R.id.qrDrive -> "drive"; R.id.qrLocal -> "local"; else -> "auto" })
+        }
+    }
+
+    private fun setupSize() {
+        val g = findViewById<MaterialButtonToggleGroup>(R.id.sizeGroup)
+        val map = mapOf(R.id.sizeFull to 0, R.id.size4000 to 4000, R.id.size3000 to 3000, R.id.size2000 to 2000)
+        val cur = Prefs.maxEdge(this)
+        g.check(map.entries.firstOrNull { it.value == cur }?.key ?: R.id.size3000)
+        g.addOnButtonCheckedListener { _, id, checked -> if (checked) map[id]?.let { Prefs.setMaxEdge(this, it) } }
+    }
+
     private fun refreshAddresses() {
         val ips = Net.localIpv4()
-        addresses.text = if (ips.isEmpty()) "ยังไม่มีเครือข่าย: เปิดฮอตสปอต หรือ USB tethering ก่อน"
-        else "Host: " + ips.joinToString("  หรือ  ") { "${it.second} (${it.first})" } +
-                "\nพอร์ต ${Prefs.ftpPort(this)} · ผู้ใช้ ${Prefs.ftpUser(this)} · รหัส ${Prefs.ftpPass(this)}"
+        addresses.text = if (ips.isEmpty()) getString(R.string.addr_none)
+        else getString(
+            R.string.addr_fmt,
+            ips.joinToString(getString(R.string.addr_or)) { "${it.second} (${it.first})" },
+            Prefs.ftpPort(this), Prefs.ftpUser(this), Prefs.ftpPass(this)
+        )
     }
 
     private fun refreshDriveState() {
         val script = Prefs.scriptUrl(this).isNotBlank()
         val folder = Prefs.folderId(this).isNotBlank()
         driveState.text = when {
-            script && folder -> "✅ พร้อมอัปผ่าน Apps Script (รูปจะได้ QR ให้แขกสแกน)"
-            folder -> "ใส่โฟลเดอร์แล้ว · แนะนำให้ใส่ลิงก์ Apps Script ด้วย"
-            else -> "ใส่ลิงก์ Apps Script และลิงก์โฟลเดอร์ แล้วกดบันทึกและทดสอบ"
+            !Prefs.useDrive(this) -> getString(R.string.drive_off)
+            script && folder -> getString(R.string.drive_ready)
+            folder -> getString(R.string.drive_need_script)
+            else -> getString(R.string.drive_need_all)
         }
     }
 
-    private fun saveFtpSettings() {
+    private fun refreshPcState() {
+        val addr = Prefs.pcAddr(this)
+        pcState.text = when {
+            !Prefs.usePc(this) -> getString(R.string.drive_off)
+            addr.isBlank() -> ""
+            else -> getString(R.string.pc_ok, Prefs.pcName(this).ifBlank { addr } + " · " + addr)
+        }
+    }
+
+    private fun saveTextSettings() {
         val port = ftpPort.text.toString().toIntOrNull()?.takeIf { it in 1025..65535 } ?: 2121
         Prefs.setFtp(this, ftpUser.text.toString().trim().ifEmpty { "sony" }, ftpPass.text.toString().ifEmpty { "booth1234" }, port)
-        Prefs.setMaxEdge(this, maxEdge.text.toString().toIntOrNull()?.coerceAtLeast(0) ?: 0)
+        Prefs.setWifi(this, wifiSsid.text.toString().trim(), wifiPass.text.toString())
+        val pc = PcUpload.normalize(pcInput.text.toString())
+        if (pc != Prefs.pcAddr(this)) { Prefs.setPcAddr(this, pc); Prefs.setPcName(this, "") }
     }
+
+    // ---------- คอม Windows ----------
+
+    private fun findPc() {
+        pcState.text = getString(R.string.pc_searching)
+        thread {
+            val found = runCatching { PcUpload.scan() }.getOrNull()
+            runOnUiThread {
+                if (found == null) {
+                    pcState.text = getString(R.string.pc_not_found)
+                } else {
+                    pcInput.setText(found.first)
+                    Prefs.setPcAddr(this, found.first)
+                    Prefs.setPcName(this, found.second)
+                    Prefs.setUsePc(this, true)
+                    findViewById<MaterialSwitch>(R.id.swPc).isChecked = true
+                    pcState.text = getString(R.string.pc_found, found.second, found.first)
+                    BoothLog.log(pcState.text.toString())
+                }
+            }
+        }
+    }
+
+    private fun testPc(addr: String) {
+        if (addr.isBlank()) { pcState.text = getString(R.string.pc_not_found); return }
+        Prefs.setPcAddr(this, addr)
+        pcState.text = getString(R.string.pc_searching)
+        thread {
+            val r = runCatching { PcUpload.ping(addr) }
+            runOnUiThread {
+                r.onSuccess { name ->
+                    Prefs.setPcName(this, name)
+                    pcState.text = getString(R.string.pc_ok, "$name · $addr")
+                }.onFailure { pcState.text = getString(R.string.pc_fail, it.message ?: "") }
+                BoothLog.log(pcState.text.toString())
+            }
+        }
+    }
+
+    // ---------- กรอบรูป ----------
 
     private fun saveFrame(uri: Uri, landscape: Boolean) {
         try {
             val dest = FrameProcessor.frameFile(this, landscape)
             contentResolver.openInputStream(uri)!!.use { input -> dest.outputStream().use { input.copyTo(it) } }
-            BoothLog.log("บันทึกกรอบ${if (landscape) "แนวนอน" else "แนวตั้ง"}แล้ว")
+            BoothLog.log(getString(R.string.log_frame_saved, getString(if (landscape) R.string.side_land else R.string.side_port)))
             refreshFrames()
         } catch (e: Exception) {
-            BoothLog.log("บันทึกกรอบไม่ได้: ${e.message}")
+            BoothLog.log(getString(R.string.log_frame_failed, e.message ?: ""))
         }
     }
 
@@ -153,6 +279,8 @@ class SettingsActivity : AppCompatActivity(), BoothLog.Listener {
         }
     }
 
+    // ---------- Google Drive ----------
+
     private fun connectGoogle() {
         Identity.getAuthorizationClient(this).authorize(DriveApi.authRequest())
             .addOnSuccessListener { r ->
@@ -160,36 +288,36 @@ class SettingsActivity : AppCompatActivity(), BoothLog.Listener {
                 if (r.hasResolution() && pi != null) {
                     googleConsent.launch(IntentSenderRequest.Builder(pi.intentSender).build())
                 } else {
-                    BoothLog.log("✅ เชื่อมต่อ Google Drive แล้ว")
+                    BoothLog.log(getString(R.string.log_google_connected))
                 }
             }
-            .addOnFailureListener { BoothLog.log("เชื่อมต่อ Google ไม่สำเร็จ: ${DriveApi.explain(it)}") }
+            .addOnFailureListener { BoothLog.log(getString(R.string.log_google_failed, DriveApi.explain(it))) }
     }
 
     private fun saveAndTestFolder() {
         val script = scriptInput.text.toString().trim()
         if (script.isNotEmpty() && !ScriptUpload.isScriptUrl(script)) {
-            BoothLog.log("ลิงก์ Apps Script ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec")
+            BoothLog.log(getString(R.string.log_script_bad_url))
             return
         }
         Prefs.setScriptUrl(this, script)
         val id = Prefs.parseFolderId(folderInput.text.toString())
-        if (id.isBlank()) { BoothLog.log("ยังไม่ได้ใส่ลิงก์โฟลเดอร์"); return }
+        if (id.isBlank()) { BoothLog.log(getString(R.string.log_folder_missing)); return }
         Prefs.setFolderId(this, id)
         folderInput.setText(id)
         refreshDriveState()
-        BoothLog.log("กำลังทดสอบการเชื่อมต่อ…")
+        BoothLog.log(getString(R.string.log_testing))
+        val via = if (script.isNotEmpty()) getString(R.string.via_script) else ""
         thread {
             try {
                 val name = if (script.isNotEmpty()) ScriptUpload.ping(script, id)
                 else DriveApi.folderName(DriveApi.token(this), id)
                 Prefs.setFolderName(this, name)
-                val via = if (script.isNotEmpty()) " (ผ่าน Apps Script)" else ""
-                BoothLog.log("✅ เจอโฟลเดอร์ \"$name\" รูปจะอัปขึ้นที่นี่$via")
+                BoothLog.log(App.s(R.string.log_folder_ok, name, via))
             } catch (e: DriveApi.NeedsUserConsent) {
-                BoothLog.log("ยังไม่ได้เชื่อมต่อบัญชี: ใส่ลิงก์ Apps Script หรือกดเชื่อมต่อบัญชี Google")
+                BoothLog.log(App.s(R.string.log_not_connected))
             } catch (e: Exception) {
-                BoothLog.log("เข้าโฟลเดอร์ไม่ได้: ${DriveApi.explain(e)}")
+                BoothLog.log(App.s(R.string.log_folder_fail, DriveApi.explain(e)))
             }
         }
     }

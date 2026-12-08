@@ -25,8 +25,50 @@ object ScriptUpload {
         return res.optString("folder")
     }
 
-    /** อัปโหลดแล้วคืน file id ใน Drive */
+    /** สคริปต์เวอร์ชันเก่าไม่มีโหมดอัปเร็ว จำไว้จะได้ไม่ต้องลองซ้ำทุกรูป */
+    @Volatile private var fastUnsupportedUntil = 0L
+
+    /** อัปโหลดแล้วคืน file id ใน Drive · ลองโหมดเร็วก่อน (ส่งไฟล์ตรงเข้า Drive) ถ้าไม่ได้ใช้วิธี base64 */
     fun upload(scriptUrl: String, file: File, folderId: String): String {
+        if (System.currentTimeMillis() > fastUnsupportedUntil) {
+            try {
+                return uploadFast(scriptUrl, file, folderId)
+            } catch (e: ScriptError) {
+                // สคริปต์ยังไม่รองรับ (ยังไม่ได้ Deploy เวอร์ชันใหม่) → ใช้วิธีเดิม ลองโหมดเร็วอีกครั้งใน 10 นาที
+                android.util.Log.w("PhotoBooth", "fast upload unavailable: ${e.message}")
+                fastUnsupportedUntil = System.currentTimeMillis() + 10 * 60_000
+            }
+        }
+        return uploadBase64(scriptUrl, file, folderId)
+    }
+
+    private fun uploadFast(scriptUrl: String, file: File, folderId: String): String {
+        val req = JSONObject().put("action", "session").put("folderId", folderId)
+            .put("name", file.name).put("mimeType", "image/jpeg").toString().toByteArray()
+        val uploadUrl = post(scriptUrl, req.size.toLong()) { it.write(req) }.optString("uploadUrl")
+        if (uploadUrl.isBlank()) throw ScriptError("no uploadUrl")
+        val t0 = System.currentTimeMillis()
+        val c = URL(uploadUrl).openConnection() as HttpURLConnection
+        c.requestMethod = "PUT"
+        c.doOutput = true
+        c.connectTimeout = 20000
+        c.readTimeout = 180000
+        c.setRequestProperty("Content-Type", "image/jpeg")
+        c.setFixedLengthStreamingMode(file.length())
+        c.outputStream.use { os -> file.inputStream().use { it.copyTo(os, 256 * 1024) } }
+        val code = c.responseCode
+        val text = (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.readText() ?: ""
+        c.disconnect()
+        if (code !in 200..299) throw IOException("Drive HTTP $code")
+        NetMonitor.reportUpload(file.length(), System.currentTimeMillis() - t0)
+        val id = runCatching { JSONObject(text).optString("id") }.getOrDefault("")
+        val share = JSONObject().put("action", "share").put("folderId", folderId).put("id", id).toString().toByteArray()
+        runCatching { post(scriptUrl, share.size.toLong()) { it.write(share) } }
+        return id
+    }
+
+    private fun uploadBase64(scriptUrl: String, file: File, folderId: String): String {
+        val t0 = System.currentTimeMillis()
         val head = JSONObject().put("action", "upload").put("folderId", folderId)
             .put("name", file.name).put("mimeType", "image/jpeg").toString()
         // ต่อท้าย JSON ด้วยฟิลด์ data แบบ base64 โดยไม่ต้องโหลดทั้งไฟล์ลงหน่วยความจำ
@@ -36,10 +78,11 @@ object ScriptUpload {
         val res = post(scriptUrl, prefix.size + b64Len + suffix.size) { os ->
             os.write(prefix)
             val enc = Base64OutputStream(NonClosing(os), Base64.NO_WRAP)
-            file.inputStream().use { it.copyTo(enc, 64 * 1024) }
+            file.inputStream().use { it.copyTo(enc, 256 * 1024) }
             enc.close()
             os.write(suffix)
         }
+        NetMonitor.reportUpload(file.length(), System.currentTimeMillis() - t0)
         return res.optString("id")
     }
 
@@ -57,7 +100,7 @@ object ScriptUpload {
         var text: String
         if (code in 300..399) {
             // Apps Script ตอบผลกลับผ่านการ redirect ไปอีกลิงก์
-            val loc = c.getHeaderField("Location") ?: throw ScriptError("Apps Script ไม่ส่งลิงก์ผลลัพธ์กลับมา")
+            val loc = c.getHeaderField("Location") ?: throw ScriptError(App.s(R.string.err_script_no_location))
             c.disconnect()
             val g = URL(loc).openConnection() as HttpURLConnection
             g.connectTimeout = 20000; g.readTimeout = 60000
@@ -70,7 +113,7 @@ object ScriptUpload {
         }
         if (code !in 200..299) throw IOException("HTTP $code")
         val json = try { JSONObject(text) } catch (e: Exception) {
-            throw ScriptError("Apps Script ตอบกลับไม่ถูกต้อง ตรวจว่า Deploy เป็น Web app และตั้ง Who has access = Anyone แล้ว")
+            throw ScriptError(App.s(R.string.err_script_bad))
         }
         if (!json.optBoolean("ok")) throw ScriptError("Apps Script: " + json.optString("error"))
         return json
