@@ -9,7 +9,14 @@ object Prefs {
         c.applicationContext.getSharedPreferences("booth", Context.MODE_PRIVATE)
 
     fun folderId(c: Context): String = sp(c).getString("folderId", "") ?: ""
-    fun setFolderId(c: Context, v: String) = sp(c).edit().putString("folderId", v).apply()
+    fun setFolderId(c: Context, v: String) {
+        if (v != folderId(c)) sp(c).edit().putString("folderName", "").apply()
+        sp(c).edit().putString("folderId", v).apply()
+    }
+
+    /** ชื่อโฟลเดอร์ที่ได้จากการทดสอบล่าสุด ใช้แสดงในหน้าบูธ */
+    fun folderName(c: Context): String = sp(c).getString("folderName", "") ?: ""
+    fun setFolderName(c: Context, v: String) = sp(c).edit().putString("folderName", v).apply()
 
     /** ลิงก์ Google Apps Script Web App ถ้าตั้งไว้จะอัปผ่านทางนี้แทนการล็อกอิน Google */
     fun scriptUrl(c: Context): String = sp(c).getString("scriptUrl", "") ?: ""

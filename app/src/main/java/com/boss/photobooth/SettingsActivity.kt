@@ -183,6 +183,7 @@ class SettingsActivity : AppCompatActivity(), BoothLog.Listener {
             try {
                 val name = if (script.isNotEmpty()) ScriptUpload.ping(script, id)
                 else DriveApi.folderName(DriveApi.token(this), id)
+                Prefs.setFolderName(this, name)
                 val via = if (script.isNotEmpty()) " (ผ่าน Apps Script)" else ""
                 BoothLog.log("✅ เจอโฟลเดอร์ \"$name\" รูปจะอัปขึ้นที่นี่$via")
             } catch (e: DriveApi.NeedsUserConsent) {

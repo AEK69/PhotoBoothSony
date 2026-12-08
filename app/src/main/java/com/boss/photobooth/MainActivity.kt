@@ -32,6 +32,7 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
 
     private lateinit var statusChip: TextView
     private lateinit var connInfo: TextView
+    private lateinit var folderInfo: TextView
     private lateinit var photoView: ImageView
     private lateinit var emptyState: View
     private lateinit var photoTime: TextView
@@ -70,6 +71,8 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
 
         statusChip = findViewById(R.id.statusChip)
         connInfo = findViewById(R.id.connInfo)
+        folderInfo = findViewById(R.id.folderInfo)
+        folderInfo.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
         photoView = findViewById(R.id.photo)
         emptyState = findViewById(R.id.emptyState)
         photoTime = findViewById(R.id.photoTime)
@@ -160,8 +163,11 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
             uploadBadge.visibility = View.GONE
         } else {
             qrBadge.visibility = View.GONE
-            uploadBadge.text = if (Prefs.folderId(this).isBlank() && Prefs.scriptUrl(this).isBlank())
-                "ยังไม่ได้ตั้งค่า Drive · ไปที่ ⚙ ตั้งค่า" else "⏳ กำลังอัปโหลด…"
+            uploadBadge.text = when {
+                Prefs.folderId(this).isBlank() -> "ยังไม่ได้เลือกโฟลเดอร์ · ไปที่ ⚙ ตั้งค่า"
+                Prefs.scriptUrl(this).isBlank() -> "รอใส่ลิงก์ Apps Script · ไปที่ ⚙ ตั้งค่า"
+                else -> "⏳ กำลังอัปโหลด…"
+            }
             uploadBadge.visibility = View.VISIBLE
         }
     }
@@ -207,7 +213,7 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
         when {
             e == null -> { toast("ยังไม่มีรูป"); return }
             url == null -> {
-                toast(if (Prefs.scriptUrl(this).isBlank() && Prefs.folderId(this).isBlank())
+                toast(if (Prefs.scriptUrl(this).isBlank() || Prefs.folderId(this).isBlank())
                     "ตั้งค่า Google Drive ก่อน (ปุ่ม ⚙ ตั้งค่า)" else "กำลังอัปโหลดรูปนี้ รอสักครู่ QR จะขึ้นเอง")
                 return
             }
@@ -261,6 +267,14 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
         val ip = Net.localIpv4().firstOrNull()?.second
         connInfo.text = if (ip == null) "ยังไม่มีเครือข่าย · เปิดฮอตสปอตหรือ USB tethering"
         else "กล้องต่อที่ $ip  พอร์ต ${Prefs.ftpPort(this)}"
+
+        val folderId = Prefs.folderId(this)
+        val folderName = Prefs.folderName(this)
+        folderInfo.text = when {
+            folderId.isBlank() -> "📁 ยังไม่ได้เลือกโฟลเดอร์ Drive · แตะเพื่อตั้งค่า"
+            Prefs.scriptUrl(this).isBlank() -> "📁 ${folderName.ifBlank { "โฟลเดอร์ Drive" }} · ยังไม่ได้ใส่ลิงก์ Apps Script · แตะเพื่อตั้งค่า"
+            else -> "📁 อัปเข้า: ${folderName.ifBlank { "โฟลเดอร์ Drive" }} · แตะเพื่อเปลี่ยน"
+        }
 
         // ระหว่างรับรูป ไม่ให้จอดับ แขกจะได้เห็นรูปและ QR ตลอด
         if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
