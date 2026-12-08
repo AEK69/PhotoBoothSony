@@ -1,0 +1,55 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "com.boss.photobooth"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.boss.photobooth"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0"
+    }
+
+    // กุญแจเซ็นแอปแบบตายตัว: SHA-1 จะเหมือนเดิมทุกครั้งที่ build ทำให้ล็อกอิน Google ไม่พัง
+    // SHA-1 = D8:19:4A:A3:2F:C3:5E:A6:47:0B:2C:31:4E:FD:C0:FF:40:C7:A3:3A
+    signingConfigs {
+        create("booth") {
+            storeFile = file("booth-debug.keystore")
+            storePassword = "android"
+            keyAlias = "boothdebug"
+            keyPassword = "android"
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("booth")
+        }
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("booth")
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.activity:activity-ktx:1.9.3")
+    implementation("com.google.android.material:material:1.12.0")
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+    implementation("com.google.android.gms:play-services-auth:21.2.0")
+}

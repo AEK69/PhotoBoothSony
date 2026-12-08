@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/addresses"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textIsSelectable="true" />
+
+        <Button
+            android:id="@+id/btnServer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="เริ่มรับรูปจากกล้อง" />
+
+        <ImageView
+            android:id="@+id/lastPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="260dp"
+            android:layout_marginTop="8dp"
+            android:adjustViewBounds="true"
+            android:background="#22000000"
+            android:scaleType="fitCenter" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="ฟิลเตอร์ (มีผลกับรูปถัดไป)"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/filterGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="กรอบรูป (PNG พื้นกลางโปร่งใส)"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/thumbLandscape"
+                    android:layout_width="match_parent"
+                    android:layout_height="90dp"
+                    android:background="#22000000"
+                    android:scaleType="fitCenter" />
+
+                <Button
+                    android:id="@+id/btnLandscape"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="เลือกกรอบแนวนอน" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/thumbPortrait"
+                    android:layout_width="match_parent"
+                    android:layout_height="90dp"
+                    android:background="#22000000"
+                    android:scaleType="fitCenter" />
+
+                <Button
+                    android:id="@+id/btnPortrait"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="เลือกกรอบแนวตั้ง" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Google Drive"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnGoogle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="เชื่อมต่อบัญชี Google Drive" />
+
+        <EditText
+            android:id="@+id/folderInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="วางลิงก์โฟลเดอร์ Google Drive"
+            android:inputType="textUri" />
+
+        <Button
+            android:id="@+id/btnFolder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="บันทึกและทดสอบโฟลเดอร์" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="ตั้งค่า FTP (ใส่ค่าเดียวกันในกล้อง)"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/ftpUser"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="ชื่อผู้ใช้" />
+
+        <EditText
+            android:id="@+id/ftpPass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="รหัสผ่าน" />
+
+        <EditText
+            android:id="@+id/ftpPort"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="พอร์ต"
+            android:inputType="number" />
+
+        <EditText
+            android:id="@+id/maxEdge"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="ย่อด้านยาวเหลือกี่พิกเซล (0 = ขนาดเต็ม)"
+            android:inputType="number" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="บันทึกการทำงาน"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/log"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

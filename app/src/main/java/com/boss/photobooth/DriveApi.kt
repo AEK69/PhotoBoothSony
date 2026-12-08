@@ -1,0 +1,74 @@
+package com.boss.photobooth
+
+import android.content.Context
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
+import com.google.android.gms.tasks.Tasks
+import org.json.JSONObject
+import java.io.File
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+
+/** ล็อกอิน Google และอัปโหลดไฟล์ขึ้น Google Drive ผ่าน Drive API v3 */
+object DriveApi {
+    private const val DRIVE_SCOPE = "https://www.googleapis.com/auth/drive"
+
+    class NeedsUserConsent : Exception("ต้องกดเชื่อมต่อ Google Drive ในแอปใหม่")
+
+    fun authRequest(): AuthorizationRequest =
+        AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(DRIVE_SCOPE))).build()
+
+    /** ขอ token แบบรอผล ใช้ใน background thread เท่านั้น */
+    fun token(ctx: Context): String {
+        val result = Tasks.await(Identity.getAuthorizationClient(ctx).authorize(authRequest()), 30, TimeUnit.SECONDS)
+        if (result.hasResolution()) throw NeedsUserConsent()
+        return result.accessToken ?: throw IOException("ไม่ได้รับ token")
+    }
+
+    /** คืนชื่อโฟลเดอร์ ถ้าเข้าถึงไม่ได้จะ throw */
+    fun folderName(token: String, folderId: String): String {
+        val url = URL("https://www.googleapis.com/drive/v3/files/${URLEncoder.encode(folderId, "UTF-8")}?fields=name,mimeType&supportsAllDrives=true")
+        val c = url.openConnection() as HttpURLConnection
+        c.setRequestProperty("Authorization", "Bearer $token")
+        c.connectTimeout = 15000; c.readTimeout = 15000
+        val code = c.responseCode
+        if (code != 200) throw IOException("HTTP $code: ${c.errorStream?.bufferedReader()?.readText()?.take(200)}")
+        val json = JSONObject(c.inputStream.bufferedReader().readText())
+        return json.optString("name")
+    }
+
+    /** อัปโหลดไฟล์ คืน HTTP status code */
+    fun upload(token: String, file: File, folderId: String): Int {
+        val boundary = "booth" + UUID.randomUUID().toString().replace("-", "")
+        val meta = JSONObject().put("name", file.name).put("parents", org.json.JSONArray().put(folderId)).toString()
+        val head = ("--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$meta\r\n" +
+                "--$boundary\r\nContent-Type: image/jpeg\r\n\r\n").toByteArray(Charsets.UTF_8)
+        val tail = "\r\n--$boundary--\r\n".toByteArray(Charsets.UTF_8)
+
+        val c = URL("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id")
+            .openConnection() as HttpURLConnection
+        c.requestMethod = "POST"
+        c.doOutput = true
+        c.connectTimeout = 20000
+        c.readTimeout = 120000
+        c.setRequestProperty("Authorization", "Bearer $token")
+        c.setRequestProperty("Content-Type", "multipart/related; boundary=$boundary")
+        c.setFixedLengthStreamingMode(head.size + file.length() + tail.size)
+        c.outputStream.use { os ->
+            os.write(head)
+            file.inputStream().use { it.copyTo(os, 64 * 1024) }
+            os.write(tail)
+        }
+        val code = c.responseCode
+        if (code !in 200..299) {
+            BoothLog.log("Drive ตอบกลับ $code: ${c.errorStream?.bufferedReader()?.readText()?.take(200)}")
+        }
+        c.disconnect()
+        return code
+    }
+}
