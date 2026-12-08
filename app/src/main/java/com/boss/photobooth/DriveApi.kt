@@ -31,9 +31,9 @@ object DriveApi {
             10 -> "ตั้งค่า Google Cloud ไม่ครบ (DEVELOPER_ERROR): ต้องสร้าง OAuth client แบบ Android ที่ package com.boss.photobooth และ SHA-1 ตาม README " +
                     "หรือใช้วิธีลิงก์ Apps Script แทน (ง่ายกว่า ไม่ต้องตั้ง Google Cloud)"
             7 -> "ไม่มีอินเทอร์เน็ต"
-            8 -> if (api.message?.contains("UNREGISTERED_ON_API_CONSOLE") == true)
+            8 -> if (api?.message?.contains("UNREGISTERED_ON_API_CONSOLE") == true)
                 "แอปยังไม่ได้ลงทะเบียนใน Google Cloud (UNREGISTERED_ON_API_CONSOLE) ให้ใช้วิธีลิงก์ Apps Script แทน"
-            else "รหัส 8: ${api.message}"
+            else "รหัส 8: ${api?.message}"
             16, 12501 -> "ยกเลิกการเชื่อมต่อ"
             null -> e.message ?: e.toString()
             else -> "รหัส ${api?.statusCode}: ${api?.message}"
