@@ -2,6 +2,7 @@ package com.boss.photobooth
 
 import android.content.Context
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Tasks
@@ -22,6 +23,19 @@ object DriveApi {
 
     fun authRequest(): AuthorizationRequest =
         AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(DRIVE_SCOPE))).build()
+
+    /** แปลงข้อผิดพลาดของ Google ให้อ่านรู้เรื่องว่าต้องแก้ตรงไหน */
+    fun explain(e: Throwable): String {
+        val api = (e as? ApiException) ?: (e.cause as? ApiException)
+        return when (api?.statusCode) {
+            10 -> "ตั้งค่า Google Cloud ไม่ครบ (DEVELOPER_ERROR): ต้องสร้าง OAuth client แบบ Android ที่ package com.boss.photobooth และ SHA-1 ตาม README " +
+                    "หรือใช้วิธีลิงก์ Apps Script แทน (ง่ายกว่า ไม่ต้องตั้ง Google Cloud)"
+            7 -> "ไม่มีอินเทอร์เน็ต"
+            16, 12501 -> "ยกเลิกการเชื่อมต่อ"
+            null -> e.message ?: e.toString()
+            else -> "รหัส ${api?.statusCode}: ${api?.message}"
+        }
+    }
 
     /** ขอ token แบบรอผล ใช้ใน background thread เท่านั้น */
     fun token(ctx: Context): String {

@@ -11,6 +11,10 @@ object Prefs {
     fun folderId(c: Context): String = sp(c).getString("folderId", "") ?: ""
     fun setFolderId(c: Context, v: String) = sp(c).edit().putString("folderId", v).apply()
 
+    /** ลิงก์ Google Apps Script Web App ถ้าตั้งไว้จะอัปผ่านทางนี้แทนการล็อกอิน Google */
+    fun scriptUrl(c: Context): String = sp(c).getString("scriptUrl", "") ?: ""
+    fun setScriptUrl(c: Context, v: String) = sp(c).edit().putString("scriptUrl", v).apply()
+
     fun ftpUser(c: Context): String = sp(c).getString("ftpUser", "sony") ?: "sony"
     fun ftpPass(c: Context): String = sp(c).getString("ftpPass", "booth1234") ?: "booth1234"
     fun ftpPort(c: Context): Int = sp(c).getInt("ftpPort", 2121)

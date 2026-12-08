@@ -27,6 +27,21 @@ class UploadWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params)
             return Result.failure()
         }
 
+        val scriptUrl = Prefs.scriptUrl(applicationContext)
+        if (scriptUrl.isNotBlank()) {
+            return try {
+                ScriptUpload.upload(scriptUrl, file, folderId)
+                BoothLog.log("✅ อัปขึ้น Drive แล้ว: ${file.name}")
+                Result.success()
+            } catch (e: ScriptUpload.ScriptError) {
+                BoothLog.log("⚠️ อัป ${file.name} ไม่ได้: ${e.message} (จะลองใหม่)")
+                Result.retry()
+            } catch (e: IOException) {
+                BoothLog.log("เน็ตมีปัญหา จะลองอัป ${file.name} ใหม่ (${e.message})")
+                Result.retry()
+            }
+        }
+
         val token = try {
             DriveApi.token(applicationContext)
         } catch (e: DriveApi.NeedsUserConsent) {

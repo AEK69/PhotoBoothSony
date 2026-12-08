@@ -11,8 +11,10 @@ android {
         applicationId = "com.boss.photobooth"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        // GitHub Actions ใส่เลขรอบการ build ให้ แอปใช้เลขนี้เช็กว่ามีเวอร์ชันใหม่หรือไม่
+        val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionCode = build
+        versionName = "1.$build"
     }
 
     // กุญแจเซ็นแอปแบบตายตัว: SHA-1 จะเหมือนเดิมทุกครั้งที่ build ทำให้ล็อกอิน Google ไม่พัง
@@ -34,6 +36,9 @@ android {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("booth")
         }
+    }
+    buildFeatures {
+        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

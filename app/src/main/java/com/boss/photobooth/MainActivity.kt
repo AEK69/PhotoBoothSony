@@ -30,6 +30,7 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
     private lateinit var lastPhoto: ImageView
     private lateinit var logView: TextView
     private lateinit var folderInput: EditText
+    private lateinit var scriptInput: EditText
     private lateinit var ftpUser: EditText
     private lateinit var ftpPass: EditText
     private lateinit var ftpPort: EditText
@@ -48,7 +49,13 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
             Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(res.data)
             BoothLog.log("✅ เชื่อมต่อ Google Drive แล้ว")
         } catch (e: Exception) {
-            BoothLog.log("เชื่อมต่อ Google ไม่สำเร็จ: ${e.message}")
+            BoothLog.log("เชื่อมต่อ Google ไม่สำเร็จ: ${DriveApi.explain(e)}")
+        }
+    }
+    private val updateTicker = object : Runnable {
+        override fun run() {
+            AppUpdater.check(this@MainActivity)
+            logView.postDelayed(this, 60_000)
         }
     }
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -65,6 +72,7 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
         lastPhoto = findViewById(R.id.lastPhoto)
         logView = findViewById(R.id.log)
         folderInput = findViewById(R.id.folderInput)
+        scriptInput = findViewById(R.id.scriptInput)
         ftpUser = findViewById(R.id.ftpUser)
         ftpPass = findViewById(R.id.ftpPass)
         ftpPort = findViewById(R.id.ftpPort)
@@ -73,6 +81,8 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
         thumbPortrait = findViewById(R.id.thumbPortrait)
 
         folderInput.setText(Prefs.folderId(this))
+        scriptInput.setText(Prefs.scriptUrl(this))
+        findViewById<TextView>(R.id.appVersion).text = "แอปเวอร์ชัน ${BuildConfig.VERSION_NAME} (อัปเดตอัตโนมัติ)"
         ftpUser.setText(Prefs.ftpUser(this))
         ftpPass.setText(Prefs.ftpPass(this))
         ftpPort.setText(Prefs.ftpPort(this).toString())
@@ -87,7 +97,7 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
         btnServer.setOnClickListener {
             if (FtpService.running) {
                 stopService(Intent(this, FtpService::class.java))
-                btnServer.postDelayed({ refreshStatus() }, 300)
+                btnServer.postDelayed({ refreshStatus(); AppUpdater.check(this) }, 1000)
             } else {
                 saveFtpSettings()
                 if (Build.VERSION.SDK_INT >= 33 &&
@@ -104,9 +114,12 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
         BoothLog.addListener(this)
         logView.text = BoothLog.history().joinToString("\n")
         refreshStatus()
+        logView.removeCallbacks(updateTicker)
+        logView.post(updateTicker)
     }
 
     override fun onPause() {
+        logView.removeCallbacks(updateTicker)
         BoothLog.removeListener(this)
         super.onPause()
     }
@@ -199,20 +212,30 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
                     BoothLog.log("✅ เชื่อมต่อ Google Drive แล้ว")
                 }
             }
-            .addOnFailureListener { BoothLog.log("เชื่อมต่อ Google ไม่สำเร็จ: ${it.message}") }
+            .addOnFailureListener { BoothLog.log("เชื่อมต่อ Google ไม่สำเร็จ: ${DriveApi.explain(it)}") }
     }
 
     private fun saveAndTestFolder() {
+        val script = scriptInput.text.toString().trim()
+        if (script.isNotEmpty() && !ScriptUpload.isScriptUrl(script)) {
+            BoothLog.log("ลิงก์ Apps Script ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec")
+            return
+        }
+        Prefs.setScriptUrl(this, script)
         val id = Prefs.parseFolderId(folderInput.text.toString())
         if (id.isBlank()) { BoothLog.log("ยังไม่ได้ใส่ลิงก์โฟลเดอร์"); return }
         Prefs.setFolderId(this, id)
         folderInput.setText(id)
         thread {
             try {
-                val name = DriveApi.folderName(DriveApi.token(this), id)
-                BoothLog.log("✅ เจอโฟลเดอร์ \"$name\" รูปจะอัปขึ้นที่นี่")
+                val name = if (script.isNotEmpty()) ScriptUpload.ping(script, id)
+                else DriveApi.folderName(DriveApi.token(this), id)
+                val via = if (script.isNotEmpty()) " (ผ่าน Apps Script)" else ""
+                BoothLog.log("✅ เจอโฟลเดอร์ \"$name\" รูปจะอัปขึ้นที่นี่$via")
+            } catch (e: DriveApi.NeedsUserConsent) {
+                BoothLog.log("ยังไม่ได้เชื่อมต่อบัญชี: กดปุ่มเชื่อมต่อบัญชี Google Drive ก่อน หรือใช้ลิงก์ Apps Script")
             } catch (e: Exception) {
-                BoothLog.log("เข้าโฟลเดอร์ไม่ได้: ${e.message}")
+                BoothLog.log("เข้าโฟลเดอร์ไม่ได้: ${DriveApi.explain(e)}")
             }
         }
     }

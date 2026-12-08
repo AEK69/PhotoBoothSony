@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: release-latest
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,7 +20,9 @@ jobs:
         with:
           gradle-version: "8.9"
       - run: gradle :app:assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk PhotoBoothSony.apk
+      - run: |
+          cp app/build/outputs/apk/debug/app-debug.apk PhotoBoothSony.apk
+          echo "${GITHUB_RUN_NUMBER}" > version.txt
       - uses: actions/upload-artifact@v4
         with:
           name: PhotoBoothSony-apk
@@ -28,4 +33,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest PhotoBoothSony.apk --title "Photo Booth Sony (ล่าสุด)" --notes "ดาวน์โหลด PhotoBoothSony.apk แล้วกดติดตั้งบนมือถือ Android" --target "${GITHUB_SHA}"
+          gh release create latest PhotoBoothSony.apk version.txt --title "Photo Booth Sony (ล่าสุด)" --notes "เวอร์ชัน ${GITHUB_RUN_NUMBER} — ดาวน์โหลด PhotoBoothSony.apk แล้วกดติดตั้งบนมือถือ Android (เวอร์ชันถัดไปแอปจะอัปเดตเอง)" --target "${GITHUB_SHA}"
