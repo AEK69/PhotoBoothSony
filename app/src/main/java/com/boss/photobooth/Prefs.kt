@@ -44,6 +44,10 @@ object Prefs {
     fun useDrive(c: Context) = sp(c).getBoolean("useDrive", true)
     fun setUseDrive(c: Context, v: Boolean) = sp(c).edit().putBoolean("useDrive", v).apply()
 
+    /** อัปขึ้น Drive อัตโนมัติทุกรูป (ปิด = ช่างภาพเลือกรูปเองในหน้าคลังรูป) */
+    fun driveAuto(c: Context) = sp(c).getBoolean("driveAuto", true)
+    fun setDriveAuto(c: Context, v: Boolean) = sp(c).edit().putBoolean("driveAuto", v).apply()
+
     /** อัปขึ้น Drive ได้จริงหรือไม่ (เปิดใช้ + ใส่โฟลเดอร์แล้ว) */
     fun driveReady(c: Context) = useDrive(c) && folderId(c).isNotBlank()
 

@@ -23,6 +23,7 @@ class UploadWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params)
         if (!file.exists()) return Result.failure()
         if (runAttemptCount > 60) {
             BoothLog.log(App.s(R.string.log_upload_gave_up, file.name))
+            PhotoStore.setQueued(applicationContext, path, false)
             return Result.failure()
         }
         return if (inputData.getString(KEY_TARGET) == TARGET_PC) toPc(file)
@@ -119,7 +120,22 @@ class UploadWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params)
         private const val TARGET_DRIVE = "drive"
         private const val TARGET_PC = "pc"
 
+        /** ช่างภาพเลือกรูปเองจากหน้าคลังรูป (ข้ามรูปที่อัปแล้ว / อยู่ในคิวแล้ว) คืนจำนวนรูปที่เพิ่มเข้าคิว */
+        fun enqueueSelected(ctx: Context, paths: Collection<String>): Int {
+            val folder = Prefs.folderId(ctx)
+            if (folder.isBlank()) return 0
+            var n = 0
+            for (p in paths) {
+                val e = PhotoStore.find(ctx, p) ?: continue
+                if (e.url != null || e.queued) continue
+                enqueueDrive(ctx, e.file, folder)
+                n++
+            }
+            return n
+        }
+
         fun enqueueDrive(ctx: Context, file: File, folderId: String) {
+            PhotoStore.setQueued(ctx, file.absolutePath, true)
             val req = OneTimeWorkRequestBuilder<UploadWorker>()
                 .setInputData(workDataOf(KEY_PATH to file.absolutePath, KEY_FOLDER to folderId, KEY_TARGET to TARGET_DRIVE))
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())

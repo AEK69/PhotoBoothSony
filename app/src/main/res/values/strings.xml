@@ -186,4 +186,29 @@
     <string name="web_save_hint">ຖ້າດາວໂຫຼດບໍ່ໄດ້ ໃຫ້ກົດຄ້າງທີ່ຮູບ ແລ້ວເລືອກ ບັນທຶກຮູບ</string>
     <string name="web_empty">ຍັງບໍ່ມີຮູບ</string>
     <string name="web_not_found">ບໍ່ພົບຮູບນີ້</string>
+
+    <!-- คลังรูป / เลือกหลายรูป -->
+    <string name="btn_gallery">🖼 ຄັງຮູບ</string>
+    <string name="qr_one">ຮູບນີ້</string>
+    <string name="qr_all">ທຸກຮູບ (ເລືອກເອງ)</string>
+    <string name="qr_hint_all">ສະແກນແລ້ວແຕະເລືອກຮູບທີ່ຕ້ອງການ ແລ້ວກົດດາວໂຫຼດ</string>
+    <string name="btn_upload_one">☁ ອັບຮູບນີ້ຂຶ້ນ Drive</string>
+    <string name="viewer_hint">ຖ່າງສອງນິ້ວເພື່ອຊູມ · ແຕະສອງເທື່ອຊູມໄວ · ປັດຊ້າຍ/ຂວາ ປ່ຽນຮູບ</string>
+    <string name="st_uploaded">☁ ອັບຂຶ້ນ Drive ແລ້ວ</string>
+    <string name="st_queued">⏳ ຢູ່ໃນຄິວອັບໂຫຼດ</string>
+    <string name="st_local">📱 ເກັບໄວ້ໃນມືຖື (ຍັງບໍ່ໄດ້ອັບ Drive)</string>
+    <string name="toast_queued">ເພີ່ມ %d ຮູບເຂົ້າຄິວອັບ Drive ແລ້ວ</string>
+    <string name="btn_select">ເລືອກ</string>
+    <string name="btn_cancel">ຍົກເລີກ</string>
+    <string name="btn_select_all">ທັງໝົດ</string>
+    <string name="sw_drive_auto">ອັບຂຶ້ນ Drive ອັດຕະໂນມັດທຸກຮູບ (ປິດ = ເລືອກຮູບເອງ)</string>
+    <string name="gallery_hint">ແຕະຮູບເພື່ອເບິ່ງເຕັມຈໍ/ຊູມ · ກົດຄ້າງ ຫຼື ປຸ່ມ ເລືອກ ເພື່ອເລືອກຫຼາຍຮູບແລ້ວອັບຂຶ້ນ Drive</string>
+    <string name="gallery_title">ຄັງຮູບ %1$d · ☁ %2$d</string>
+    <string name="btn_upload_sel">☁ ອັບ %d ຮູບ</string>
+    <string name="web_selected">ເລືອກ %d ຮູບ</string>
+    <string name="web_tap_hint">ແຕະຮູບເພື່ອເລືອກ (ເລືອກໄດ້ຫຼາຍຮູບ) · 🔍 ເບິ່ງໃຫຍ່</string>
+    <string name="web_select_all">ທັງໝົດ</string>
+    <string name="web_download_sel">⬇ ດາວໂຫຼດ</string>
+    <string name="web_qr_hint">ສະແກນ QR ນີ້ຈາກມືຖືອີກເຄື່ອງ ເພື່ອເປີດຮູບທີ່ເລືອກ</string>
+    <string name="web_download_zip">⬇ ດາວໂຫຼດທັງໝົດ %d ຮູບ (ZIP)</string>
 </resources>

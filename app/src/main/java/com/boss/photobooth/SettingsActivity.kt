@@ -164,6 +164,11 @@ class SettingsActivity : AppCompatActivity(), BoothLog.Listener {
         sg.setOnCheckedChangeListener { _, v -> Prefs.setSaveGallery(this, v) }
         sd.setOnCheckedChangeListener { _, v -> Prefs.setUseDrive(this, v); refreshDriveState() }
         sp.setOnCheckedChangeListener { _, v -> Prefs.setUsePc(this, v); refreshPcState() }
+        val sa = findViewById<MaterialSwitch>(R.id.swDriveAuto)
+        sa.isChecked = Prefs.driveAuto(this)
+        sa.isEnabled = sd.isChecked
+        sa.setOnCheckedChangeListener { _, v -> Prefs.setDriveAuto(this, v) }
+        sd.setOnCheckedChangeListener { _, v -> Prefs.setUseDrive(this, v); sa.isEnabled = v; refreshDriveState() }
 
         val g = findViewById<MaterialButtonToggleGroup>(R.id.qrModeGroup)
         g.check(when (Prefs.qrMode(this)) { "drive" -> R.id.qrDrive; "local" -> R.id.qrLocal; else -> R.id.qrAuto })

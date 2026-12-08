@@ -1,7 +1,6 @@
 package com.boss.photobooth
 
 import android.Manifest
-import android.app.Dialog
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
@@ -48,9 +47,6 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
     private lateinit var btnServer: MaterialButton
     private lateinit var btnQr: MaterialButton
     private lateinit var lastLog: TextView
-
-    /** ลิงก์สำหรับ QR · local = ต้องต่อ Wi‑Fi วงเดียวกับบูธ */
-    private data class Link(val url: String, val local: Boolean)
 
     /** รูปที่กำลังแสดงอยู่ (null = แสดงรูปล่าสุด) */
     private var currentPath: String? = null
@@ -106,6 +102,8 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
         qrBadge.setOnClickListener { showQrDialog() }
         btnServer.setOnClickListener { toggleServer() }
         banner.setOnClickListener { banner.visibility = View.GONE }
+        photoView.setOnClickListener { openViewer() }
+        findViewById<View>(R.id.btnGallery).setOnClickListener { startActivity(Intent(this, GalleryActivity::class.java)) }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -194,23 +192,9 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
         return currentPath?.let { p -> all.firstOrNull { it.path == p } } ?: all.firstOrNull()
     }
 
-    /** Drive ใช้งานได้จริง (เปิดใช้ + โฟลเดอร์ + ลิงก์ Apps Script) */
-    private fun driveWorks() = Prefs.driveReady(this) && Prefs.scriptUrl(this).isNotBlank()
+    private fun driveWorks() = Links.driveWorks(this)
 
-    private fun linkFor(e: PhotoStore.Entry): Link? {
-        val local = (e.pcUrl ?: LocalServer.photoUrl(e))?.let { Link(it, true) }
-        val drive = e.url?.let { Link(it, false) }
-        val online = NetMonitor.state != NetMonitor.State.NONE
-        return when (Prefs.qrMode(this)) {
-            "drive" -> drive
-            "local" -> local
-            else -> when {
-                drive != null && online -> drive
-                driveWorks() && online -> null // รออัปขึ้น Drive สักครู่
-                else -> local
-            }
-        }
-    }
+    private fun linkFor(e: PhotoStore.Entry) = Links.forEntry(this, e)
 
     private fun showCurrent() {
         val e = currentEntry()
@@ -253,7 +237,7 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
             qrBadge.visibility = View.GONE
             uploadBadge.text = when {
                 Prefs.driveReady(this) && Prefs.scriptUrl(this).isBlank() -> getString(R.string.badge_need_script)
-                driveWorks() || Prefs.pcReady(this) -> getString(R.string.badge_uploading)
+                e.queued || Prefs.pcReady(this) -> getString(R.string.badge_uploading)
                 LocalServer.ip() == null -> getString(R.string.conn_none)
                 else -> getString(R.string.badge_no_dest)
             }
@@ -297,43 +281,11 @@ class MainActivity : AppCompatActivity(), BoothLog.Listener {
         }
     }
 
-    private fun showQrDialog() {
-        val e = currentEntry()
-        if (e == null) { toast(getString(R.string.toast_no_photo)); return }
-        val link = linkFor(e)
-        if (link == null) {
-            toast(getString(if (driveWorks() || Prefs.pcReady(this)) R.string.toast_wait_upload else R.string.toast_setup_dest))
-            return
-        }
-        val d = Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
-        val v = layoutInflater.inflate(R.layout.dialog_qr, null)
-        v.findViewById<ImageView>(R.id.qrBig).setImageBitmap(Qr.make(link.url, 900))
-        if (link.local) {
-            v.findViewById<View>(R.id.qrLocalHint).visibility = View.VISIBLE
-            val ssid = Prefs.wifiSsid(this)
-            if (ssid.isNotBlank()) {
-                val pass = Prefs.wifiPass(this)
-                v.findViewById<View>(R.id.wifiBox).visibility = View.VISIBLE
-                v.findViewById<ImageView>(R.id.qrWifi).setImageBitmap(Qr.make(wifiQr(ssid, pass), 400))
-                v.findViewById<TextView>(R.id.wifiInfo).text = getString(R.string.qr_wifi_info, ssid, pass.ifBlank { "-" })
-            }
-        }
-        val photo = v.findViewById<ImageView>(R.id.qrPhoto)
-        val path = e.path
-        thread {
-            val b = Images.decode(path, 600)
-            runOnUiThread { photo.setImageBitmap(b) }
-        }
-        v.findViewById<View>(R.id.btnClose).setOnClickListener { d.dismiss() }
-        v.setOnClickListener { d.dismiss() }
-        d.setContentView(v)
-        d.show()
-    }
+    private fun showQrDialog() = QrDialog.show(this, currentEntry())
 
-    /** QR สำหรับต่อ Wi‑Fi อัตโนมัติ (กล้องมือถือ iPhone/Android สแกนแล้วต่อได้เลย) */
-    private fun wifiQr(ssid: String, pass: String): String {
-        fun esc(s: String) = buildString { s.forEach { ch -> if (ch in "\\;,:\"") append('\\'); append(ch) } }
-        return if (pass.isBlank()) "WIFI:T:nopass;S:${esc(ssid)};;" else "WIFI:T:WPA;S:${esc(ssid)};P:${esc(pass)};;"
+    private fun openViewer() {
+        val e = currentEntry() ?: return
+        startActivity(Intent(this, ViewerActivity::class.java).putExtra(ViewerActivity.EXTRA_PATH, e.path))
     }
 
     // ---------- เซิร์ฟเวอร์ / สถานะ ----------

@@ -37,6 +37,15 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <activity
+            android:name=".GalleryActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ViewerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.PhotoBooth" />
+
         <service
             android:name=".FtpService"
             android:exported="false"

@@ -87,7 +87,8 @@ class FtpService : Service() {
     private fun dispatch(f: File) {
         var any = false
         if (Prefs.saveGallery(this)) { any = true; saveToGallery(f) }
-        if (Prefs.driveReady(this)) { any = true; UploadWorker.enqueueDrive(this, f, Prefs.folderId(this)) }
+        if (Prefs.driveReady(this) && Prefs.driveAuto(this)) { any = true; UploadWorker.enqueueDrive(this, f, Prefs.folderId(this)) }
+        if (Prefs.driveReady(this) && !Prefs.driveAuto(this)) any = true // ช่างภาพเลือกอัปเองในหน้าคลังรูป
         if (Prefs.pcReady(this)) { any = true; UploadWorker.enqueuePc(this, f) }
         if (!any) BoothLog.log(App.s(R.string.log_no_dest))
     }

@@ -7,7 +7,7 @@ import java.io.File
 
 /** รายการรูปที่ใส่กรอบแล้ว พร้อมลิงก์ Drive / คอม (ถ้าอัปเสร็จ) เก็บไว้ในเครื่อง */
 object PhotoStore {
-    data class Entry(val path: String, val time: Long, val url: String?, val pcUrl: String? = null) {
+    data class Entry(val path: String, val time: Long, val url: String?, val pcUrl: String? = null, val queued: Boolean = false) {
         val file get() = File(path)
         /** ชื่อสั้นใช้ในลิงก์หน้าเว็บ เช่น 20261208_101500_DSC01234 */
         val id: String get() = file.nameWithoutExtension
@@ -31,7 +31,8 @@ object PhotoStore {
                 val o = arr.getJSONObject(i)
                 val e = Entry(
                     o.getString("path"), o.getLong("time"),
-                    o.optString("url").ifBlank { null }, o.optString("pcUrl").ifBlank { null }
+                    o.optString("url").ifBlank { null }, o.optString("pcUrl").ifBlank { null },
+                    o.optBoolean("queued")
                 )
                 if (File(e.path).exists()) list.add(e)
             }
@@ -41,7 +42,7 @@ object PhotoStore {
     private fun save(c: Context) {
         val arr = JSONArray()
         list.forEach {
-            arr.put(JSONObject().put("path", it.path).put("time", it.time).put("url", it.url ?: "").put("pcUrl", it.pcUrl ?: ""))
+            arr.put(JSONObject().put("path", it.path).put("time", it.time).put("url", it.url ?: "").put("pcUrl", it.pcUrl ?: "").put("queued", it.queued))
         }
         runCatching { file(c).writeText(arr.toString()) }
     }
@@ -61,7 +62,10 @@ object PhotoStore {
         save(c)
     }
 
-    fun setUrl(c: Context, path: String, url: String) = update(c, path) { it.copy(url = url) }
+    fun setUrl(c: Context, path: String, url: String) = update(c, path) { it.copy(url = url, queued = false) }
+
+    /** ตั้งว่ารูปนี้อยู่ในคิวอัปขึ้น Drive */
+    fun setQueued(c: Context, path: String, v: Boolean) = update(c, path) { it.copy(queued = v) }
 
     fun setPcUrl(c: Context, path: String, url: String) = update(c, path) { it.copy(pcUrl = url) }
 

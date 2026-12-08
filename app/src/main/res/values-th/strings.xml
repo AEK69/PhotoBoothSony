@@ -182,4 +182,29 @@
     <string name="web_save_hint">ถ้าดาวน์โหลดไม่ได้ ให้กดค้างที่รูป แล้วเลือก บันทึกรูป</string>
     <string name="web_empty">ยังไม่มีรูป</string>
     <string name="web_not_found">ไม่พบรูปนี้</string>
+
+    <!-- คลังรูป / เลือกหลายรูป -->
+    <string name="btn_gallery">🖼 คลังรูป</string>
+    <string name="qr_one">รูปนี้</string>
+    <string name="qr_all">ทุกรูป (เลือกเอง)</string>
+    <string name="qr_hint_all">สแกนแล้วแตะเลือกรูปที่ต้องการ แล้วกดดาวน์โหลด</string>
+    <string name="btn_upload_one">☁ อัปรูปนี้ขึ้น Drive</string>
+    <string name="viewer_hint">ถ่างสองนิ้วเพื่อซูม · แตะสองครั้งซูมเร็ว · ปัดซ้าย/ขวา เปลี่ยนรูป</string>
+    <string name="st_uploaded">☁ อัปขึ้น Drive แล้ว</string>
+    <string name="st_queued">⏳ อยู่ในคิวอัปโหลด</string>
+    <string name="st_local">📱 เก็บไว้ในมือถือ (ยังไม่ได้อัป Drive)</string>
+    <string name="toast_queued">เพิ่ม %d รูปเข้าคิวอัป Drive แล้ว</string>
+    <string name="btn_select">เลือก</string>
+    <string name="btn_cancel">ยกเลิก</string>
+    <string name="btn_select_all">ทั้งหมด</string>
+    <string name="sw_drive_auto">อัปขึ้น Drive อัตโนมัติทุกรูป (ปิด = เลือกรูปเอง)</string>
+    <string name="gallery_hint">แตะรูปเพื่อดูเต็มจอ/ซูม · กดค้างหรือปุ่ม เลือก เพื่อเลือกหลายรูปแล้วอัปขึ้น Drive</string>
+    <string name="gallery_title">คลังรูป %1$d · ☁ %2$d</string>
+    <string name="btn_upload_sel">☁ อัป %d รูป</string>
+    <string name="web_selected">เลือก %d รูป</string>
+    <string name="web_tap_hint">แตะรูปเพื่อเลือก (เลือกได้หลายรูป) · 🔍 ดูใหญ่</string>
+    <string name="web_select_all">ทั้งหมด</string>
+    <string name="web_download_sel">⬇ ดาวน์โหลด</string>
+    <string name="web_qr_hint">สแกน QR นี้จากมือถืออีกเครื่อง เพื่อเปิดรูปที่เลือก</string>
+    <string name="web_download_zip">⬇ ดาวน์โหลดทั้งหมด %d รูป (ZIP)</string>
 </resources>
