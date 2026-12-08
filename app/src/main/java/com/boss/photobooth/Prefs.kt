@@ -44,6 +44,10 @@ object Prefs {
     fun useDrive(c: Context) = sp(c).getBoolean("useDrive", true)
     fun setUseDrive(c: Context, v: Boolean) = sp(c).edit().putBoolean("useDrive", v).apply()
 
+    /** ค้นหารูปด้วยใบหน้า (แขกถ่ายเซลฟี่ในหน้าเว็บ / ช่างภาพในหน้าคลังรูป) */
+    fun faceSearch(c: Context) = sp(c).getBoolean("faceSearch", true)
+    fun setFaceSearch(c: Context, v: Boolean) = sp(c).edit().putBoolean("faceSearch", v).apply()
+
     /** อัปขึ้น Drive อัตโนมัติทุกรูป (ปิด = ช่างภาพเลือกรูปเองในหน้าคลังรูป) */
     fun driveAuto(c: Context) = sp(c).getBoolean("driveAuto", true)
     fun setDriveAuto(c: Context, v: Boolean) = sp(c).edit().putBoolean("driveAuto", v).apply()

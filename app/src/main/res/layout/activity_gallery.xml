@@ -32,6 +32,13 @@
             android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFace"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="@string/btn_face" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSelect"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
@@ -59,6 +66,19 @@
         android:text="@string/gallery_hint"
         android:textColor="@color/booth_muted"
         android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/faceBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/bg_chip"
+        android:padding="10dp"
+        android:textColor="@color/booth_text"
+        android:textSize="15sp"
+        android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/grid"

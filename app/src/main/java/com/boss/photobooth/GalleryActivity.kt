@@ -34,6 +34,13 @@ class GalleryActivity : AppCompatActivity(), BoothLog.Listener {
     private var selecting = false
     private val cache = LruCache<String, Bitmap>(200)
     private val loader = Executors.newFixedThreadPool(3)
+    /** ผลค้นหาใบหน้า (null = แสดงทุกรูป) */
+    private var faceFilter: List<String>? = null
+    private lateinit var faceBar: TextView
+
+    private val takeSelfie = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.TakePicturePreview()) { bmp ->
+        if (bmp != null) searchFace(bmp)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +69,11 @@ class GalleryActivity : AppCompatActivity(), BoothLog.Listener {
             updateBar(); adapter.notifyDataSetChanged()
         }
         btnUploadSel.setOnClickListener { uploadSelected() }
+        faceBar = findViewById(R.id.faceBar)
+        faceBar.setOnClickListener { faceFilter = null; faceBar.visibility = View.GONE; reload() }
+        val btnFace = findViewById<View>(R.id.btnFace)
+        btnFace.visibility = if (FaceIndex.enabled(this)) View.VISIBLE else View.GONE
+        btnFace.setOnClickListener { runCatching { takeSelfie.launch(null) } }
 
         val sw = findViewById<MaterialSwitch>(R.id.swAuto)
         sw.visibility = if (Prefs.driveReady(this)) View.VISIBLE else View.GONE
@@ -76,10 +88,27 @@ class GalleryActivity : AppCompatActivity(), BoothLog.Listener {
     override fun onPhoto(file: File) = reload()
     override fun onUploaded(file: File, url: String) = reload()
 
+    private fun searchFace(bmp: Bitmap) {
+        faceBar.visibility = View.VISIBLE
+        faceBar.text = getString(R.string.web_face_wait)
+        Thread {
+            val ids = runCatching { FaceIndex.search(bmp) }.getOrNull()
+            runOnUiThread {
+                faceFilter = ids ?: emptyList()
+                faceBar.text = when {
+                    ids == null -> getString(R.string.web_face_noface)
+                    ids.isEmpty() -> getString(R.string.web_face_none)
+                    else -> getString(R.string.web_face_found, ids.size)
+                } + "   ✕ " + getString(R.string.web_face_clear)
+                reload()
+            }
+        }.start()
+    }
+
     private fun reload() {
-        items = PhotoStore.all(this)
-        val up = items.count { it.url != null }
-        title.text = getString(R.string.gallery_title, items.size, up)
+        val all = PhotoStore.all(this)
+        items = faceFilter?.let { f -> f.mapNotNull { id -> all.firstOrNull { it.id == id } } } ?: all
+        title.text = getString(R.string.gallery_title, all.size, all.count { it.url != null })
         selected.retainAll(items.map { it.path }.toSet())
         updateBar()
         adapter.notifyDataSetChanged()

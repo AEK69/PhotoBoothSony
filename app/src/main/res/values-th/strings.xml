@@ -207,4 +207,16 @@
     <string name="web_download_sel">⬇ ดาวน์โหลด</string>
     <string name="web_qr_hint">สแกน QR นี้จากมือถืออีกเครื่อง เพื่อเปิดรูปที่เลือก</string>
     <string name="web_download_zip">⬇ ดาวน์โหลดทั้งหมด %d รูป (ZIP)</string>
+
+    <!-- ค้นหาด้วยใบหน้า -->
+    <string name="btn_face">🙂 ใบหน้า</string>
+    <string name="sw_face">ค้นหารูปด้วยใบหน้า (แขกถ่ายเซลฟี่ แล้วเห็นเฉพาะรูปของตัวเอง)</string>
+    <string name="face_help">ประมวลผลในมือถือทั้งหมด ไม่ส่งขึ้นอินเทอร์เน็ต · ไม่เก็บรูปเซลฟี่ · ปิดแล้วจะลบข้อมูลใบหน้าทั้งหมด</string>
+    <string name="web_face_btn">🙂 หารูปของฉัน</string>
+    <string name="web_face_clear">แสดงทุกรูป</string>
+    <string name="web_face_privacy">ถ่ายเซลฟี่เพื่อหารูปที่มีหน้าคุณ · รูปเซลฟี่ไม่ถูกบันทึก</string>
+    <string name="web_face_wait">⏳ กำลังค้นหา…</string>
+    <string name="web_face_found">✅ เจอ %d รูป (เลือกไว้ให้แล้ว)</string>
+    <string name="web_face_none">ไม่เจอรูปที่มีหน้านี้</string>
+    <string name="web_face_noface">ไม่เห็นใบหน้าในรูป ลองถ่ายใหม่ให้เห็นหน้าชัด ๆ</string>
 </resources>

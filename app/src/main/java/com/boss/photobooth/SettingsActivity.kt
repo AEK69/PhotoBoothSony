@@ -170,6 +170,13 @@ class SettingsActivity : AppCompatActivity(), BoothLog.Listener {
         sa.setOnCheckedChangeListener { _, v -> Prefs.setDriveAuto(this, v) }
         sd.setOnCheckedChangeListener { _, v -> Prefs.setUseDrive(this, v); sa.isEnabled = v; refreshDriveState() }
 
+        val sf = findViewById<MaterialSwitch>(R.id.swFace)
+        sf.isChecked = Prefs.faceSearch(this)
+        sf.setOnCheckedChangeListener { _, v ->
+            Prefs.setFaceSearch(this, v)
+            if (v) FaceIndex.indexMissing() else FaceIndex.clear() // ปิด = ลบข้อมูลใบหน้าทั้งหมด
+        }
+
         val g = findViewById<MaterialButtonToggleGroup>(R.id.qrModeGroup)
         g.check(when (Prefs.qrMode(this)) { "drive" -> R.id.qrDrive; "local" -> R.id.qrLocal; else -> R.id.qrAuto })
         g.addOnButtonCheckedListener { _, id, checked ->

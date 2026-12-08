@@ -2,10 +2,8 @@ package com.boss.photobooth
 
 import android.content.Context
 import java.io.BufferedOutputStream
-import java.io.BufferedReader
 import java.io.File
 import java.io.IOException
-import java.io.InputStreamReader
 import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -68,24 +66,70 @@ object LocalServer {
         }
     }
 
+    /** อ่านทีละบรรทัดจาก stream ดิบ (ต้องอ่าน body ต่อได้ จึงไม่ใช้ BufferedReader) */
+    private fun readLine(i: java.io.InputStream): String? {
+        val sb = StringBuilder()
+        while (true) {
+            val c = i.read()
+            if (c < 0) return if (sb.isEmpty()) null else sb.toString()
+            if (c == '\n'.code) return sb.toString().trimEnd('\r')
+            if (sb.length > 8192) return null
+            sb.append(c.toChar())
+        }
+    }
+
     private fun handle(s: Socket) {
         s.use { sock ->
             try {
-                sock.soTimeout = 15000
+                sock.soTimeout = 20000
                 sock.sendBufferSize = 512 * 1024
-                val r = BufferedReader(InputStreamReader(sock.getInputStream(), Charsets.ISO_8859_1))
-                val first = r.readLine() ?: return
-                while (true) { val h = r.readLine() ?: break; if (h.isEmpty()) break }
+                val input = java.io.BufferedInputStream(sock.getInputStream(), 64 * 1024)
+                val first = readLine(input) ?: return
+                var length = 0
+                while (true) {
+                    val h = readLine(input) ?: break
+                    if (h.isEmpty()) break
+                    if (h.startsWith("Content-Length:", true)) length = h.substringAfter(':').trim().toIntOrNull() ?: 0
+                }
                 val parts = first.split(' ')
                 if (parts.size < 2) return
-                val head = parts[0] == "HEAD"
+                val method = parts[0]
+                val head = method == "HEAD"
                 val raw = parts[1]
                 val path = URLDecoder.decode(raw.substringBefore('?'), "UTF-8")
                 val query = raw.substringAfter('?', "").split('&').filter { it.contains('=') }
                     .associate { URLDecoder.decode(it.substringBefore('='), "UTF-8") to URLDecoder.decode(it.substringAfter('='), "UTF-8") }
-                route(BufferedOutputStream(sock.getOutputStream(), 256 * 1024), path, query, head)
+                val out = BufferedOutputStream(sock.getOutputStream(), 256 * 1024)
+                if (method == "POST" && path == "/face") {
+                    if (length !in 1..(15 * 1024 * 1024)) return send(out, 400, "application/json", "{\"ok\":false}".toByteArray(), false)
+                    val body = ByteArray(length)
+                    var n = 0
+                    while (n < length) { val r = input.read(body, n, length - n); if (r < 0) break; n += r }
+                    return faceSearch(out, body)
+                }
+                route(out, path, query, head)
             } catch (_: Exception) {}
         }
+    }
+
+    /** แขกส่งเซลฟี่มา → คืนรายการรูปที่มีหน้าคนนี้ (ไม่บันทึกเซลฟี่) */
+    private fun faceSearch(out: OutputStream, body: ByteArray) {
+        val res = org.json.JSONObject()
+        if (!FaceIndex.enabled(app)) {
+            res.put("ok", false).put("error", "off")
+        } else {
+            val bmp = android.graphics.BitmapFactory.decodeByteArray(body, 0, body.size, android.graphics.BitmapFactory.Options().apply {
+                inSampleSize = 1
+            })
+            if (bmp == null) res.put("ok", false).put("error", "image")
+            else {
+                val ids = runCatching { FaceIndex.search(bmp) }.getOrNull()
+                bmp.recycle()
+                if (ids == null) res.put("ok", false).put("error", "noface")
+                else res.put("ok", true).put("ids", org.json.JSONArray(ids)).put("pending", FaceIndex.pendingCount)
+            }
+        }
+        send(out, 200, "application/json", res.toString().toByteArray(), false)
     }
 
     /** รายการรูปจาก ids=a,b,c (เฉพาะรูปที่มีอยู่จริง) */
@@ -145,7 +189,7 @@ object LocalServer {
         send(out, 404, "text/html; charset=utf-8", WebPages.message(App.s(R.string.web_not_found)).toByteArray(), false)
 
     private fun send(out: OutputStream, code: Int, type: String, body: ByteArray, head: Boolean) {
-        val status = if (code == 200) "200 OK" else "404 Not Found"
+        val status = when (code) { 200 -> "200 OK"; 400 -> "400 Bad Request"; else -> "404 Not Found" }
         out.write(("HTTP/1.1 $status\r\nContent-Type: $type\r\nContent-Length: ${body.size}\r\n" +
                 "Cache-Control: no-cache\r\nConnection: close\r\n\r\n").toByteArray())
         if (!head) out.write(body)
@@ -190,6 +234,8 @@ display:flex;align-items:center;justify-content:center;font-weight:700}
 .hint{color:#9aa0a6;font-size:14px;text-align:center;margin:8px}
 .ov{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9;flex-direction:column;gap:14px;padding:20px}
 .ov img{width:min(80vw,420px);background:#fff;border-radius:16px;padding:12px}
+.fs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.fs small{flex-basis:100%}
+.fs .b{padding:10px 14px;font-size:15px}.fm{font-size:14px;font-weight:400;color:#f2f2f2}
 """
 
     private fun page(title: String, body: String) = """<!doctype html><html><head><meta charset="utf-8">
@@ -200,8 +246,15 @@ display:flex;align-items:center;justify-content:center;font-weight:700}
         val L = org.json.JSONObject()
             .put("sel", App.s(R.string.web_selected)).put("none", App.s(R.string.web_empty))
             .put("count", App.s(R.string.web_count, 0))
+            .put("fwait", App.s(R.string.web_face_wait)).put("ffound", App.s(R.string.web_face_found))
+            .put("fnone", App.s(R.string.web_face_none)).put("fnoface", App.s(R.string.web_face_noface))
+        val face = if (!FaceIndex.enabled(App.ctx)) "" else """<div class="fs"><label class="b go" for="sf">${t(R.string.web_face_btn)}</label>
+<input type="file" id="sf" accept="image/*" capture="user" style="display:none">
+<span id="fmsg" class="fm"></span><button class="b" id="fclr" style="display:none">${t(R.string.web_face_clear)}</button>
+<small>${t(R.string.web_face_privacy)}</small></div>"""
         return page(App.s(R.string.web_title), """
-<header>📷 ${t(R.string.web_title)} <span id="cnt"></span><small>${t(R.string.web_tap_hint)}</small></header>
+<header>📷 ${t(R.string.web_title)} <span id="cnt"></span><small>${t(R.string.web_tap_hint)}</small>
+$face</header>
 <main><div class="grid" id="g"></div><p class="hint" id="empty" style="display:none">${t(R.string.web_empty)}</p></main>
 <div class="bar"><span class="n" id="n"></span>
 <button class="b" id="all">${t(R.string.web_select_all)}</button>
@@ -222,11 +275,28 @@ async function load(){try{const r=await fetch('/api',{cache:'no-store'});const l
  if(list.join()==ids.join())return;const old=new Set(ids);ids=list;
  if(old.size==0){g.innerHTML='';ids.forEach(i=>g.appendChild(card(i)))}
  else{ids.filter(i=>!old.has(i)).reverse().forEach(i=>g.prepend(card(i)))}
+ if(typeof applyFilter=='function')applyFilter();
  document.getElementById('empty').style.display=ids.length?'none':'block';upd()}catch(e){}}
 document.getElementById('all').onclick=()=>{const on=sel.size<ids.length;sel=new Set(on?ids:[]);
  document.querySelectorAll('.it').forEach(d=>d.classList.toggle('on',on));upd()};
 dl.onclick=()=>{if(sel.size==1)location.href='/dl/'+encodeURIComponent([...sel][0]);else location.href=selUrl()};
 qr.onclick=()=>{document.getElementById('qi').src='/qr?t='+encodeURIComponent(selUrl());ov.style.display='flex'};
+let only=null;
+function applyFilter(){document.querySelectorAll('.it').forEach(d=>d.style.display=(!only||only.has(d.dataset.id))?'':'none')}
+const sf=document.getElementById('sf');
+if(sf){const fm=document.getElementById('fmsg'),fc=document.getElementById('fclr');
+ fc.onclick=()=>{only=null;applyFilter();fm.textContent='';fc.style.display='none'};
+ sf.onchange=async()=>{const f=sf.files[0];if(!f)return;fm.textContent=L.fwait;
+  try{const img=await createImageBitmap(f,{imageOrientation:'from-image'}).catch(()=>createImageBitmap(f));
+   const s=Math.min(1,1024/Math.max(img.width,img.height));const c=document.createElement('canvas');
+   c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));
+   const r=await fetch('/face',{method:'POST',body:blob});const j=await r.json();
+   if(!j.ok){fm.textContent=j.error=='noface'?L.fnoface:L.fnone;return}
+   only=new Set(j.ids);applyFilter();fc.style.display='';
+   fm.textContent=j.ids.length?L.ffound.replace('%d',j.ids.length):L.fnone;
+   sel=new Set(j.ids);document.querySelectorAll('.it').forEach(d=>d.classList.toggle('on',sel.has(d.dataset.id)));upd();
+  }catch(e){fm.textContent=L.fnone}finally{sf.value=''}}}
 load();setInterval(load,8000);
 </script>""")
     }

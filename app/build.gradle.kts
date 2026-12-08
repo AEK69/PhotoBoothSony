@@ -59,4 +59,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-auth:21.2.0")
     implementation("com.google.zxing:core:3.5.3")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
+    // ค้นหารูปด้วยใบหน้า: ML Kit หาใบหน้า + MobileFaceNet (LiteRT) แปลงใบหน้าเป็นตัวเลขไว้เทียบกัน
+    implementation("com.google.mlkit:face-detection:16.1.7")
+    implementation("com.google.ai.edge.litert:litert:1.4.2")
 }

@@ -211,4 +211,16 @@
     <string name="web_download_sel">⬇ ດາວໂຫຼດ</string>
     <string name="web_qr_hint">ສະແກນ QR ນີ້ຈາກມືຖືອີກເຄື່ອງ ເພື່ອເປີດຮູບທີ່ເລືອກ</string>
     <string name="web_download_zip">⬇ ດາວໂຫຼດທັງໝົດ %d ຮູບ (ZIP)</string>
+
+    <!-- ค้นหาด้วยใบหน้า -->
+    <string name="btn_face">🙂 ໃບໜ້າ</string>
+    <string name="sw_face">ຄົ້ນຫາຮູບດ້ວຍໃບໜ້າ (ແຂກຖ່າຍເຊວຟີ ແລ້ວເຫັນສະເພາະຮູບຂອງຕົນເອງ)</string>
+    <string name="face_help">ປະມວນຜົນໃນມືຖືທັງໝົດ ບໍ່ສົ່ງຂຶ້ນອິນເຕີເນັດ · ບໍ່ເກັບຮູບເຊວຟີ · ປິດແລ້ວຈະລຶບຂໍ້ມູນໃບໜ້າທັງໝົດ</string>
+    <string name="web_face_btn">🙂 ຊອກຮູບຂອງຂ້ອຍ</string>
+    <string name="web_face_clear">ສະແດງທຸກຮູບ</string>
+    <string name="web_face_privacy">ຖ່າຍເຊວຟີເພື່ອຊອກຮູບທີ່ມີໜ້າເຈົ້າ · ຮູບເຊວຟີບໍ່ຖືກບັນທຶກ</string>
+    <string name="web_face_wait">⏳ ກຳລັງຊອກ…</string>
+    <string name="web_face_found">✅ ພົບ %d ຮູບ (ເລືອກໃຫ້ແລ້ວ)</string>
+    <string name="web_face_none">ບໍ່ພົບຮູບທີ່ມີໜ້ານີ້</string>
+    <string name="web_face_noface">ບໍ່ເຫັນໃບໜ້າໃນຮູບ ລອງຖ່າຍໃໝ່ໃຫ້ເຫັນໜ້າຊັດໆ</string>
 </resources>

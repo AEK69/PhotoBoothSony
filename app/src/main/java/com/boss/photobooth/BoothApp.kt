@@ -16,6 +16,7 @@ class BoothApp : Application() {
         else if (AppCompatDelegate.getApplicationLocales().isEmpty) App.applyLocale(Prefs.lang(this))
         LocalServer.ensure(this)
         NetMonitor.start(this)
+        FaceIndex.init(this)
     }
 }
 

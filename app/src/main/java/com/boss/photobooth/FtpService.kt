@@ -76,6 +76,7 @@ class FtpService : Service() {
                 BoothLog.log(if (r.framed) App.s(R.string.log_framed, side) else App.s(R.string.log_no_frame, side))
                 PhotoStore.add(this, r.file)
                 BoothLog.photo(r.file)
+                FaceIndex.add(r.file)
                 dispatch(r.file)
             } catch (t: Throwable) {
                 BoothLog.log(App.s(R.string.log_process_failed, t.message ?: ""))

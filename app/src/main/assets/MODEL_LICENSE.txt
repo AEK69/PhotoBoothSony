@@ -1,0 +1,3 @@
+face_recognizer.tflite — MobileFaceNet (TFLite float) from Qualcomm AI Hub Models v0.68.0
+https://huggingface.co/qualcomm/MobileFaceNet — License: Apache-2.0
+Based on https://github.com/foamliu/MobileFaceNet
