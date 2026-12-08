@@ -92,7 +92,7 @@ object QrDialog {
 
     /** QR สำหรับต่อ Wi‑Fi อัตโนมัติ (กล้องมือถือ iPhone/Android สแกนแล้วต่อได้เลย) */
     fun wifiQr(ssid: String, pass: String): String {
-        fun esc(s: String) = buildString { s.forEach { ch -> if (ch in "\;,:\"") append('\\'); append(ch) } }
+        fun esc(s: String) = buildString { s.forEach { ch -> if (ch in "\\;,:\"") append('\\'); append(ch) } }
         return if (pass.isBlank()) "WIFI:T:nopass;S:${esc(ssid)};;" else "WIFI:T:WPA;S:${esc(ssid)};P:${esc(pass)};;"
     }
 }

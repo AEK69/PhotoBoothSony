@@ -114,7 +114,7 @@ class GalleryActivity : AppCompatActivity(), BoothLog.Listener {
     private class Cell(val root: FrameLayout, val img: ImageView, val badge: TextView, val check: TextView) :
         RecyclerView.ViewHolder(root)
 
-    private val adapter = object : RecyclerView.Adapter<Cell>() {
+    private val adapter: RecyclerView.Adapter<Cell> = object : RecyclerView.Adapter<Cell>() {
         override fun getItemCount() = items.size
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Cell {
@@ -164,7 +164,7 @@ class GalleryActivity : AppCompatActivity(), BoothLog.Listener {
                 if (selecting) toggle(e) else open(e)
             }
             h.root.setOnLongClickListener {
-                if (!selecting) { selecting = true; updateBar(); adapter.notifyDataSetChanged() }
+                if (!selecting) { selecting = true; updateBar(); notifyDataSetChanged() }
                 toggle(e); true
             }
         }
