@@ -59,8 +59,24 @@ object DriveApi {
         return json.optString("name")
     }
 
-    /** อัปโหลดไฟล์ คืน HTTP status code */
-    fun upload(token: String, file: File, folderId: String): Int {
+    fun viewUrl(fileId: String) = "https://drive.google.com/file/d/$fileId/view"
+
+    /** ให้ทุกคนที่มีลิงก์เปิดดูไฟล์ได้ (สำหรับ QR) */
+    fun makePublic(token: String, fileId: String) {
+        val c = URL("https://www.googleapis.com/drive/v3/files/$fileId/permissions?supportsAllDrives=true")
+            .openConnection() as HttpURLConnection
+        c.requestMethod = "POST"
+        c.doOutput = true
+        c.connectTimeout = 15000; c.readTimeout = 15000
+        c.setRequestProperty("Authorization", "Bearer $token")
+        c.setRequestProperty("Content-Type", "application/json")
+        c.outputStream.use { it.write("{\"role\":\"reader\",\"type\":\"anyone\"}".toByteArray()) }
+        c.responseCode
+        c.disconnect()
+    }
+
+    /** อัปโหลดไฟล์ คืน HTTP status code และ file id */
+    fun upload(token: String, file: File, folderId: String): Pair<Int, String?> {
         val boundary = "booth" + UUID.randomUUID().toString().replace("-", "")
         val meta = JSONObject().put("name", file.name).put("parents", org.json.JSONArray().put(folderId)).toString()
         val head = ("--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$meta\r\n" +
@@ -82,10 +98,13 @@ object DriveApi {
             os.write(tail)
         }
         val code = c.responseCode
+        var id: String? = null
         if (code !in 200..299) {
             BoothLog.log("Drive ตอบกลับ $code: ${c.errorStream?.bufferedReader()?.readText()?.take(200)}")
+        } else {
+            id = runCatching { JSONObject(c.inputStream.bufferedReader().readText()).optString("id") }.getOrNull()
         }
         c.disconnect()
-        return code
+        return code to id
     }
 }

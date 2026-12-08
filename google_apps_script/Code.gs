@@ -23,7 +23,9 @@ function doPost(e) {
     var bytes = Utilities.base64Decode(req.data);
     var blob = Utilities.newBlob(bytes, req.mimeType || 'image/jpeg', req.name);
     var file = folder.createFile(blob);
-    return json({ ok: true, id: file.getId(), folder: folder.getName() });
+    // ให้ทุกคนที่มีลิงก์เปิดดูรูปได้ แขกจะสแกน QR แล้วดาวน์โหลดรูปได้ทันที
+    try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (shareErr) {}
+    return json({ ok: true, id: file.getId(), url: 'https://drive.google.com/file/d/' + file.getId() + '/view', folder: folder.getName() });
   } catch (err) {
     return json({ ok: false, error: String(err) });
   }

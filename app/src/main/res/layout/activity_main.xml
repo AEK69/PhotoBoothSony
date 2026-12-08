@@ -1,76 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
-    android:clipToPadding="false"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/booth_bg"
+    android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="@string/app_name"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/addresses"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textIsSelectable="true" />
-
-        <Button
-            android:id="@+id/btnServer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="เริ่มรับรูปจากกล้อง" />
-
-        <ImageView
-            android:id="@+id/lastPhoto"
-            android:layout_width="match_parent"
-            android:layout_height="260dp"
-            android:layout_marginTop="8dp"
-            android:adjustViewBounds="true"
-            android:background="#22000000"
-            android:scaleType="fitCenter" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="ฟิลเตอร์ (มีผลกับรูปถัดไป)"
-            android:textStyle="bold" />
-
-        <RadioGroup
-            android:id="@+id/filterGroup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="กรอบรูป (PNG พื้นกลางโปร่งใส)"
-            android:textStyle="bold" />
-
+        <!-- แถบบน: สถานะ + ตั้งค่า -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <LinearLayout
@@ -79,132 +29,209 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <ImageView
-                    android:id="@+id/thumbLandscape"
-                    android:layout_width="match_parent"
-                    android:layout_height="90dp"
-                    android:background="#22000000"
-                    android:scaleType="fitCenter" />
-
-                <Button
-                    android:id="@+id/btnLandscape"
-                    android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/statusChip"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="เลือกกรอบแนวนอน" />
+                    android:textColor="@color/booth_muted"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/connInfo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/booth_muted"
+                    android:textIsSelectable="true"
+                    android:textSize="13sp" />
             </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSettings"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:text="⚙  ตั้งค่า" />
+        </LinearLayout>
+
+        <!-- รูปล่าสุด -->
+        <FrameLayout
+            android:id="@+id/photoCard"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="12dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_card"
+            android:clipToOutline="true">
+
+            <ImageView
+                android:id="@+id/photo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="รูปล่าสุด"
+                android:scaleType="fitCenter" />
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:id="@+id/emptyState"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:layout_gravity="center"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="24dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="📷"
+                    android:textSize="56sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="ยังไม่มีรูป"
+                    android:textColor="@color/booth_text"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:text="กด เริ่มรับรูป แล้วกดชัตเตอร์ที่กล้อง\nรูปจะขึ้นที่นี่ทันที"
+                    android:textColor="@color/booth_muted"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/photoTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_margin="12dp"
+                android:background="@drawable/bg_chip"
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:textColor="@color/booth_text"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/qrBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="12dp"
+                android:background="@drawable/bg_qr"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="8dp"
+                android:visibility="gone">
 
                 <ImageView
-                    android:id="@+id/thumbPortrait"
-                    android:layout_width="match_parent"
-                    android:layout_height="90dp"
-                    android:background="#22000000"
+                    android:id="@+id/qrSmall"
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
+                    android:contentDescription="QR Code"
                     android:scaleType="fitCenter" />
 
-                <Button
-                    android:id="@+id/btnPortrait"
-                    android:layout_width="match_parent"
+                <TextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="เลือกกรอบแนวตั้ง" />
+                    android:text="สแกนรับรูป · แตะขยาย"
+                    android:textColor="#222222"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/uploadBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="12dp"
+                android:background="@drawable/bg_chip"
+                android:paddingStart="14dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="8dp"
+                android:textColor="@color/booth_text"
+                android:textSize="14sp"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- รูปก่อนหน้า -->
+        <HorizontalScrollView
+            android:id="@+id/recentScroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/recentStrip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <!-- ฟิลเตอร์ -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/filterGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true" />
+        </HorizontalScrollView>
+
+        <!-- ปุ่มหลัก -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnQr"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:text="▦  QR รับรูป"
+                android:textSize="17sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnServer"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1.3"
+                android:textSize="17sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Google Drive"
-            android:textStyle="bold" />
-
-        <TextView
+            android:id="@+id/lastLog"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="วิธีง่าย (แนะนำ): วางลิงก์ Apps Script ที่ลงท้ายด้วย /exec (ดูวิธีทำใน README) แล้วไม่ต้องกดปุ่มเชื่อมต่อบัญชี"
-            android:textSize="12sp" />
-
-        <EditText
-            android:id="@+id/scriptInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="ลิงก์ Apps Script (https://script.google.com/.../exec)"
-            android:inputType="textUri" />
-
-        <Button
-            android:id="@+id/btnGoogle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="เชื่อมต่อบัญชี Google Drive (วิธีเดิม)" />
-
-        <EditText
-            android:id="@+id/folderInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="วางลิงก์โฟลเดอร์ Google Drive"
-            android:inputType="textUri" />
-
-        <Button
-            android:id="@+id/btnFolder"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="บันทึกและทดสอบโฟลเดอร์" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="ตั้งค่า FTP (ใส่ค่าเดียวกันในกล้อง)"
-            android:textStyle="bold" />
-
-        <EditText
-            android:id="@+id/ftpUser"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="ชื่อผู้ใช้" />
-
-        <EditText
-            android:id="@+id/ftpPass"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="รหัสผ่าน" />
-
-        <EditText
-            android:id="@+id/ftpPort"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="พอร์ต"
-            android:inputType="number" />
-
-        <EditText
-            android:id="@+id/maxEdge"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="ย่อด้านยาวเหลือกี่พิกเซล (0 = ขนาดเต็ม)"
-            android:inputType="number" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="บันทึกการทำงาน"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/appVersion"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="11sp" />
-
-        <TextView
-            android:id="@+id/log"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
+            android:layout_marginTop="8dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/booth_muted"
             android:textSize="12sp" />
     </LinearLayout>
-</ScrollView>
+</LinearLayout>

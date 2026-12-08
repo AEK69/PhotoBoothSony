@@ -1,250 +1,289 @@
 package com.boss.photobooth
 
 import android.Manifest
+import android.app.Dialog
 import android.content.Intent
-import android.graphics.BitmapFactory
-import android.net.Uri
+import android.content.res.ColorStateList
+import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
-import android.widget.Button
-import android.widget.EditText
+import android.view.View
+import android.view.WindowManager
 import android.widget.ImageView
-import android.widget.RadioButton
-import android.widget.RadioGroup
+import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.activity.result.IntentSenderRequest
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import java.io.File
-import java.net.Inet4Address
-import java.net.NetworkInterface
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlin.concurrent.thread
 
+/** หน้าบูธ: แสดงรูปล่าสุดเต็มจอ พร้อม QR ให้แขกสแกนรับรูป */
 class MainActivity : AppCompatActivity(), BoothLog.Listener {
 
-    private lateinit var status: TextView
-    private lateinit var addresses: TextView
-    private lateinit var btnServer: Button
-    private lateinit var lastPhoto: ImageView
-    private lateinit var logView: TextView
-    private lateinit var folderInput: EditText
-    private lateinit var scriptInput: EditText
-    private lateinit var ftpUser: EditText
-    private lateinit var ftpPass: EditText
-    private lateinit var ftpPort: EditText
-    private lateinit var maxEdge: EditText
-    private lateinit var thumbLandscape: ImageView
-    private lateinit var thumbPortrait: ImageView
+    private lateinit var statusChip: TextView
+    private lateinit var connInfo: TextView
+    private lateinit var photoView: ImageView
+    private lateinit var emptyState: View
+    private lateinit var photoTime: TextView
+    private lateinit var qrBadge: View
+    private lateinit var qrSmall: ImageView
+    private lateinit var uploadBadge: TextView
+    private lateinit var recentScroll: View
+    private lateinit var recentStrip: LinearLayout
+    private lateinit var btnServer: MaterialButton
+    private lateinit var btnQr: MaterialButton
+    private lateinit var lastLog: TextView
 
-    private val pickLandscape = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri?.let { saveFrame(it, landscape = true) }
-    }
-    private val pickPortrait = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri?.let { saveFrame(it, landscape = false) }
-    }
-    private val googleConsent = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { res ->
-        try {
-            Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(res.data)
-            BoothLog.log("✅ เชื่อมต่อ Google Drive แล้ว")
-        } catch (e: Exception) {
-            BoothLog.log("เชื่อมต่อ Google ไม่สำเร็จ: ${DriveApi.explain(e)}")
-        }
+    /** รูปที่กำลังแสดงอยู่ (null = แสดงรูปล่าสุด) */
+    private var currentPath: String? = null
+    private val thumbs = HashMap<String, Bitmap>()
+    private val timeFmt = SimpleDateFormat("HH:mm", Locale.US)
+
+    private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        startServer()
     }
     private val updateTicker = object : Runnable {
         override fun run() {
             AppUpdater.check(this@MainActivity)
-            logView.postDelayed(this, 60_000)
+            statusChip.postDelayed(this, 60_000)
         }
-    }
-    private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-        startServer()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        // Android 15 วาดแอปเต็มจอ ต้องเว้นที่ให้แถบสถานะ แถบนำทาง และคีย์บอร์ด
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
 
-        status = findViewById(R.id.status)
-        addresses = findViewById(R.id.addresses)
+        statusChip = findViewById(R.id.statusChip)
+        connInfo = findViewById(R.id.connInfo)
+        photoView = findViewById(R.id.photo)
+        emptyState = findViewById(R.id.emptyState)
+        photoTime = findViewById(R.id.photoTime)
+        qrBadge = findViewById(R.id.qrBadge)
+        qrSmall = findViewById(R.id.qrSmall)
+        uploadBadge = findViewById(R.id.uploadBadge)
+        recentScroll = findViewById(R.id.recentScroll)
+        recentStrip = findViewById(R.id.recentStrip)
         btnServer = findViewById(R.id.btnServer)
-        lastPhoto = findViewById(R.id.lastPhoto)
-        logView = findViewById(R.id.log)
-        folderInput = findViewById(R.id.folderInput)
-        scriptInput = findViewById(R.id.scriptInput)
-        ftpUser = findViewById(R.id.ftpUser)
-        ftpPass = findViewById(R.id.ftpPass)
-        ftpPort = findViewById(R.id.ftpPort)
-        maxEdge = findViewById(R.id.maxEdge)
-        thumbLandscape = findViewById(R.id.thumbLandscape)
-        thumbPortrait = findViewById(R.id.thumbPortrait)
-
-        folderInput.setText(Prefs.folderId(this))
-        scriptInput.setText(Prefs.scriptUrl(this))
-        findViewById<TextView>(R.id.appVersion).text = "แอปเวอร์ชัน ${BuildConfig.VERSION_NAME} (อัปเดตอัตโนมัติ)"
-        ftpUser.setText(Prefs.ftpUser(this))
-        ftpPass.setText(Prefs.ftpPass(this))
-        ftpPort.setText(Prefs.ftpPort(this).toString())
-        maxEdge.setText(Prefs.maxEdge(this).toString())
+        btnQr = findViewById(R.id.btnQr)
+        lastLog = findViewById(R.id.lastLog)
 
         setupFilters()
-
-        findViewById<Button>(R.id.btnLandscape).setOnClickListener { pickLandscape.launch(arrayOf("image/png")) }
-        findViewById<Button>(R.id.btnPortrait).setOnClickListener { pickPortrait.launch(arrayOf("image/png")) }
-        findViewById<Button>(R.id.btnGoogle).setOnClickListener { connectGoogle() }
-        findViewById<Button>(R.id.btnFolder).setOnClickListener { saveAndTestFolder() }
-        btnServer.setOnClickListener {
-            if (FtpService.running) {
-                stopService(Intent(this, FtpService::class.java))
-                btnServer.postDelayed({ refreshStatus(); AppUpdater.check(this) }, 1000)
-            } else {
-                saveFtpSettings()
-                if (Build.VERSION.SDK_INT >= 33 &&
-                    ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
-                ) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                else startServer()
-            }
+        findViewById<View>(R.id.btnSettings).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
         }
-        refreshFrames()
+        btnQr.setOnClickListener { showQrDialog() }
+        qrBadge.setOnClickListener { showQrDialog() }
+        btnServer.setOnClickListener { toggleServer() }
     }
 
     override fun onResume() {
         super.onResume()
         BoothLog.addListener(this)
-        logView.text = BoothLog.history().joinToString("\n")
+        lastLog.text = BoothLog.history().firstOrNull() ?: ""
         refreshStatus()
-        logView.removeCallbacks(updateTicker)
-        logView.post(updateTicker)
+        showCurrent()
+        renderRecent()
+        statusChip.removeCallbacks(updateTicker)
+        statusChip.post(updateTicker)
     }
 
     override fun onPause() {
-        logView.removeCallbacks(updateTicker)
+        statusChip.removeCallbacks(updateTicker)
         BoothLog.removeListener(this)
         super.onPause()
     }
 
+    // ---------- เหตุการณ์จากเบื้องหลัง ----------
+
     override fun onLog(line: String) {
-        logView.text = BoothLog.history().take(40).joinToString("\n")
+        lastLog.text = line
         refreshStatus()
     }
 
     override fun onPhoto(file: File) {
+        currentPath = null // รูปใหม่เข้ามา แสดงรูปล่าสุดทันที
+        showCurrent()
+        renderRecent()
+    }
+
+    override fun onUploaded(file: File, url: String) {
+        if (currentEntry()?.path == file.absolutePath) showCurrent()
+    }
+
+    // ---------- แสดงรูป ----------
+
+    private fun currentEntry(): PhotoStore.Entry? {
+        val all = PhotoStore.all(this)
+        return currentPath?.let { p -> all.firstOrNull { it.path == p } } ?: all.firstOrNull()
+    }
+
+    private fun showCurrent() {
+        val e = currentEntry()
+        if (e == null) {
+            photoView.setImageDrawable(null)
+            emptyState.visibility = View.VISIBLE
+            photoTime.visibility = View.GONE
+            qrBadge.visibility = View.GONE
+            uploadBadge.visibility = View.GONE
+            return
+        }
+        emptyState.visibility = View.GONE
+        val latest = PhotoStore.all(this).firstOrNull()?.path == e.path
+        photoTime.text = (if (latest) "รูปล่าสุด · " else "รูปเมื่อ ") + timeFmt.format(Date(e.time))
+        photoTime.visibility = View.VISIBLE
+
+        val path = e.path
         thread {
-            val opts = BitmapFactory.Options().apply { inSampleSize = 8 }
-            val bmp = BitmapFactory.decodeFile(file.absolutePath, opts)
-            runOnUiThread { lastPhoto.setImageBitmap(bmp) }
+            val bmp = Images.decode(path, 1600)
+            runOnUiThread { if (currentEntry()?.path == path) photoView.setImageBitmap(bmp) }
+        }
+
+        val url = e.url
+        if (url != null) {
+            qrSmall.setImageBitmap(Qr.make(url, 360))
+            qrBadge.visibility = View.VISIBLE
+            uploadBadge.visibility = View.GONE
+        } else {
+            qrBadge.visibility = View.GONE
+            uploadBadge.text = if (Prefs.folderId(this).isBlank() && Prefs.scriptUrl(this).isBlank())
+                "ยังไม่ได้ตั้งค่า Drive · ไปที่ ⚙ ตั้งค่า" else "⏳ กำลังอัปโหลด…"
+            uploadBadge.visibility = View.VISIBLE
         }
     }
 
-    private fun setupFilters() {
-        val group = findViewById<RadioGroup>(R.id.filterGroup)
-        val current = Prefs.filter(this)
-        PhotoFilter.values().forEach { f ->
-            val rb = RadioButton(this).apply {
-                id = android.view.View.generateViewId()
-                text = f.label
-                isChecked = f == current
-                setOnClickListener { Prefs.setFilter(this@MainActivity, f); BoothLog.log("เปลี่ยนฟิลเตอร์เป็น ${f.label}") }
+    private fun renderRecent() {
+        val all = PhotoStore.all(this).take(30)
+        recentScroll.visibility = if (all.size > 1) View.VISIBLE else View.GONE
+        recentStrip.removeAllViews()
+        val size = (64 * resources.displayMetrics.density).toInt()
+        val gap = (8 * resources.displayMetrics.density).toInt()
+        val selected = currentEntry()?.path
+        for (e in all) {
+            val iv = ImageView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(size, size).apply { marginEnd = gap }
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                clipToOutline = true
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_card)
+                if (e.path == selected) foreground = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_thumb_selected)
+                contentDescription = "รูปเมื่อ " + timeFmt.format(Date(e.time))
+                setOnClickListener {
+                    currentPath = e.path
+                    showCurrent()
+                    renderRecent()
+                }
             }
-            group.addView(rb)
+            val cached = thumbs[e.path]
+            if (cached != null) iv.setImageBitmap(cached)
+            else thread {
+                val b = Images.decode(e.path, 200) ?: return@thread
+                runOnUiThread {
+                    if (thumbs.size > 60) thumbs.clear()
+                    thumbs[e.path] = b
+                    iv.setImageBitmap(b)
+                }
+            }
+            recentStrip.addView(iv)
+        }
+    }
+
+    private fun showQrDialog() {
+        val e = currentEntry()
+        val url = e?.url
+        when {
+            e == null -> { toast("ยังไม่มีรูป"); return }
+            url == null -> {
+                toast(if (Prefs.scriptUrl(this).isBlank() && Prefs.folderId(this).isBlank())
+                    "ตั้งค่า Google Drive ก่อน (ปุ่ม ⚙ ตั้งค่า)" else "กำลังอัปโหลดรูปนี้ รอสักครู่ QR จะขึ้นเอง")
+                return
+            }
+        }
+        val d = Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+        val v = layoutInflater.inflate(R.layout.dialog_qr, null)
+        v.findViewById<ImageView>(R.id.qrBig).setImageBitmap(Qr.make(url!!, 900))
+        val photo = v.findViewById<ImageView>(R.id.qrPhoto)
+        val path = e!!.path
+        thread {
+            val b = Images.decode(path, 600)
+            runOnUiThread { photo.setImageBitmap(b) }
+        }
+        v.findViewById<View>(R.id.btnClose).setOnClickListener { d.dismiss() }
+        v.setOnClickListener { d.dismiss() }
+        d.setContentView(v)
+        d.show()
+    }
+
+    // ---------- เซิร์ฟเวอร์ / สถานะ ----------
+
+    private fun toggleServer() {
+        if (FtpService.running) {
+            stopService(Intent(this, FtpService::class.java))
+            btnServer.postDelayed({ refreshStatus(); AppUpdater.check(this) }, 800)
+        } else if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            startServer()
         }
     }
 
     private fun startServer() {
         ContextCompat.startForegroundService(this, Intent(this, FtpService::class.java))
-        btnServer.postDelayed({ refreshStatus() }, 500)
-    }
-
-    private fun saveFtpSettings() {
-        val port = ftpPort.text.toString().toIntOrNull()?.takeIf { it in 1025..65535 } ?: 2121
-        Prefs.setFtp(this, ftpUser.text.toString().trim().ifEmpty { "sony" }, ftpPass.text.toString().ifEmpty { "booth1234" }, port)
-        Prefs.setMaxEdge(this, maxEdge.text.toString().toIntOrNull()?.coerceAtLeast(0) ?: 0)
+        btnServer.postDelayed({ refreshStatus() }, 600)
     }
 
     private fun refreshStatus() {
         val on = FtpService.running
-        status.text = if (on) "🟢 กำลังรอรูปจากกล้อง" else "⚪ ยังไม่ได้เปิดรับรูป"
-        btnServer.text = if (on) "หยุดรับรูป" else "เริ่มรับรูปจากกล้อง"
-        val ips = localIpv4()
-        addresses.text = if (ips.isEmpty()) "ยังไม่มีเครือข่าย: เปิดฮอตสปอต หรือ USB tethering ก่อน"
-        else "ใส่ในกล้อง → Host: " + ips.joinToString("  หรือ  ") { "${it.second} (${it.first})" } +
-                "\nพอร์ต ${Prefs.ftpPort(this)}  ผู้ใช้ ${Prefs.ftpUser(this)}  รหัส ${Prefs.ftpPass(this)}  Passive: เปิด"
+        statusChip.text = if (on) "●  กำลังรับรูปจากกล้อง" else "●  หยุดรับรูป"
+        statusChip.setTextColor(ContextCompat.getColor(this, if (on) R.color.booth_green else R.color.booth_muted))
+        btnServer.text = if (on) "■  หยุดรับรูป" else "▶  เริ่มรับรูป"
+        btnServer.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(this, if (on) R.color.booth_red else R.color.booth_green)
+        )
+        btnServer.setTextColor(ContextCompat.getColor(this, R.color.booth_on_accent))
+
+        val ip = Net.localIpv4().firstOrNull()?.second
+        connInfo.text = if (ip == null) "ยังไม่มีเครือข่าย · เปิดฮอตสปอตหรือ USB tethering"
+        else "กล้องต่อที่ $ip  พอร์ต ${Prefs.ftpPort(this)}"
+
+        // ระหว่างรับรูป ไม่ให้จอดับ แขกจะได้เห็นรูปและ QR ตลอด
+        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
-    /** IP ของมือถือในแต่ละเครือข่าย เช่น ฮอตสปอต (ap0/wlan) หรือ USB tethering (rndis/ncm) */
-    private fun localIpv4(): List<Pair<String, String>> = try {
-        NetworkInterface.getNetworkInterfaces().toList()
-            .filter { it.isUp && !it.isLoopback && !it.name.startsWith("rmnet") && !it.name.startsWith("dummy") }
-            .flatMap { ni ->
-                ni.inetAddresses.toList().filterIsInstance<Inet4Address>().map { ni.name to (it.hostAddress ?: "") }
-            }
-    } catch (e: Exception) { emptyList() }
-
-    private fun saveFrame(uri: Uri, landscape: Boolean) {
-        try {
-            val dest = FrameProcessor.frameFile(this, landscape)
-            contentResolver.openInputStream(uri)!!.use { input -> dest.outputStream().use { input.copyTo(it) } }
-            BoothLog.log("บันทึกกรอบ${if (landscape) "แนวนอน" else "แนวตั้ง"}แล้ว")
-            refreshFrames()
-        } catch (e: Exception) {
-            BoothLog.log("บันทึกกรอบไม่ได้: ${e.message}")
-        }
-    }
-
-    private fun refreshFrames() {
-        listOf(true to thumbLandscape, false to thumbPortrait).forEach { (land, view) ->
-            val f = FrameProcessor.frameFile(this, land)
-            if (f.exists()) {
-                val o = BitmapFactory.Options().apply { inSampleSize = 8 }
-                view.setImageBitmap(BitmapFactory.decodeFile(f.absolutePath, o))
-            }
-        }
-    }
-
-    private fun connectGoogle() {
-        Identity.getAuthorizationClient(this).authorize(DriveApi.authRequest())
-            .addOnSuccessListener { r ->
-                val pi = r.pendingIntent
-                if (r.hasResolution() && pi != null) {
-                    googleConsent.launch(IntentSenderRequest.Builder(pi.intentSender).build())
-                } else {
-                    BoothLog.log("✅ เชื่อมต่อ Google Drive แล้ว")
+    private fun setupFilters() {
+        val group = findViewById<ChipGroup>(R.id.filterGroup)
+        val current = Prefs.filter(this)
+        PhotoFilter.values().forEach { f ->
+            val chip = layoutInflater.inflate(R.layout.chip_filter, group, false) as Chip
+            chip.id = View.generateViewId()
+            chip.text = f.label
+            group.addView(chip)
+            chip.isChecked = f == current
+            chip.setOnCheckedChangeListener { _, checked ->
+                if (checked) {
+                    Prefs.setFilter(this, f)
+                    BoothLog.log("เปลี่ยนฟิลเตอร์เป็น ${f.label} (มีผลกับรูปถัดไป)")
                 }
             }
-            .addOnFailureListener { BoothLog.log("เชื่อมต่อ Google ไม่สำเร็จ: ${DriveApi.explain(it)}") }
+        }
     }
 
-    private fun saveAndTestFolder() {
-        val script = scriptInput.text.toString().trim()
-        if (script.isNotEmpty() && !ScriptUpload.isScriptUrl(script)) {
-            BoothLog.log("ลิงก์ Apps Script ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec")
-            return
-        }
-        Prefs.setScriptUrl(this, script)
-        val id = Prefs.parseFolderId(folderInput.text.toString())
-        if (id.isBlank()) { BoothLog.log("ยังไม่ได้ใส่ลิงก์โฟลเดอร์"); return }
-        Prefs.setFolderId(this, id)
-        folderInput.setText(id)
-        thread {
-            try {
-                val name = if (script.isNotEmpty()) ScriptUpload.ping(script, id)
-                else DriveApi.folderName(DriveApi.token(this), id)
-                val via = if (script.isNotEmpty()) " (ผ่าน Apps Script)" else ""
-                BoothLog.log("✅ เจอโฟลเดอร์ \"$name\" รูปจะอัปขึ้นที่นี่$via")
-            } catch (e: DriveApi.NeedsUserConsent) {
-                BoothLog.log("ยังไม่ได้เชื่อมต่อบัญชี: กดปุ่มเชื่อมต่อบัญชี Google Drive ก่อน หรือใช้ลิงก์ Apps Script")
-            } catch (e: Exception) {
-                BoothLog.log("เข้าโฟลเดอร์ไม่ได้: ${DriveApi.explain(e)}")
-            }
-        }
-    }
+    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
 }

@@ -25,6 +25,7 @@ object ScriptUpload {
         return res.optString("folder")
     }
 
+    /** อัปโหลดแล้วคืน file id ใน Drive */
     fun upload(scriptUrl: String, file: File, folderId: String): String {
         val head = JSONObject().put("action", "upload").put("folderId", folderId)
             .put("name", file.name).put("mimeType", "image/jpeg").toString()
@@ -39,7 +40,7 @@ object ScriptUpload {
             enc.close()
             os.write(suffix)
         }
-        return res.optString("folder")
+        return res.optString("id")
     }
 
     private fun post(scriptUrl: String, length: Long, write: (java.io.OutputStream) -> Unit): JSONObject {

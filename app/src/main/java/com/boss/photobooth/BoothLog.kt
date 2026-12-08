@@ -14,6 +14,7 @@ object BoothLog {
     interface Listener {
         fun onLog(line: String)
         fun onPhoto(file: File)
+        fun onUploaded(file: File, url: String) {}
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -34,6 +35,10 @@ object BoothLog {
             while (lines.size > 100) lines.removeLast()
         }
         main.post { listeners.forEach { it.onLog(line) } }
+    }
+
+    fun uploaded(file: File, url: String) {
+        main.post { listeners.forEach { it.onUploaded(file, url) } }
     }
 
     fun photo(file: File) {

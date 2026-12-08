@@ -69,6 +69,7 @@ class FtpService : Service() {
                 val r = FrameProcessor.process(this, file, outDir, Prefs.filter(this), Prefs.maxEdge(this))
                 val side = if (r.landscape) "แนวนอน" else "แนวตั้ง"
                 BoothLog.log(if (r.framed) "ใส่กรอบ$side แล้ว" else "รูป$side (ยังไม่ได้เลือกกรอบ$side)")
+                PhotoStore.add(this, r.file)
                 BoothLog.photo(r.file)
                 val folder = Prefs.folderId(this)
                 if (folder.isBlank()) BoothLog.log("ยังไม่ได้ใส่ลิงก์โฟลเดอร์ Drive จึงยังไม่อัปโหลด")

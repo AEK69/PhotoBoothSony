@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="booth_bg">#0E0E13</color>
+    <color name="booth_card">#1A1A22</color>
+    <color name="booth_chip">#262632</color>
+    <color name="booth_text">#F2F2F7</color>
+    <color name="booth_muted">#9C9AAB</color>
+    <color name="booth_accent">#7FB2FF</color>
+    <color name="booth_on_accent">#0A1A33</color>
+    <color name="booth_green">#3DDC84</color>
+    <color name="booth_red">#FF5C5C</color>
+</resources>

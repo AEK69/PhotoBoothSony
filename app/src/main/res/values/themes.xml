@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.PhotoBooth" parent="Theme.Material3.DayNight.NoActionBar" />
+    <style name="Theme.PhotoBooth" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/booth_accent</item>
+        <item name="colorOnPrimary">@color/booth_on_accent</item>
+        <item name="colorSecondaryContainer">@color/booth_chip</item>
+        <item name="colorOnSecondaryContainer">@color/booth_text</item>
+        <item name="android:windowBackground">@color/booth_bg</item>
+        <item name="colorSurface">@color/booth_bg</item>
+    </style>
 </resources>

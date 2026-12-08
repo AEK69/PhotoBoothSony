@@ -30,8 +30,9 @@ class UploadWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params)
         val scriptUrl = Prefs.scriptUrl(applicationContext)
         if (scriptUrl.isNotBlank()) {
             return try {
-                ScriptUpload.upload(scriptUrl, file, folderId)
+                val id = ScriptUpload.upload(scriptUrl, file, folderId)
                 BoothLog.log("✅ อัปขึ้น Drive แล้ว: ${file.name}")
+                if (id.isNotBlank()) done(file, DriveApi.viewUrl(id))
                 Result.success()
             } catch (e: ScriptUpload.ScriptError) {
                 BoothLog.log("⚠️ อัป ${file.name} ไม่ได้: ${e.message} (จะลองใหม่)")
@@ -53,9 +54,16 @@ class UploadWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params)
         }
 
         return try {
-            val code = DriveApi.upload(token, file, folderId)
+            val (code, id) = DriveApi.upload(token, file, folderId)
             when {
-                code in 200..299 -> { BoothLog.log("✅ อัปขึ้น Drive แล้ว: ${file.name}"); Result.success() }
+                code in 200..299 -> {
+                    BoothLog.log("✅ อัปขึ้น Drive แล้ว: ${file.name}")
+                    if (!id.isNullOrBlank()) {
+                        runCatching { DriveApi.makePublic(token, id) }
+                        done(file, DriveApi.viewUrl(id))
+                    }
+                    Result.success()
+                }
                 code == 401 -> { runCatching { GoogleAuthUtil.clearToken(applicationContext, token) }; Result.retry() }
                 code == 404 -> { BoothLog.log("ไม่พบโฟลเดอร์ใน Drive ตรวจลิงก์อีกครั้ง"); Result.failure() }
                 code == 403 || code == 429 || code >= 500 -> Result.retry()
@@ -65,6 +73,11 @@ class UploadWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params)
             BoothLog.log("เน็ตมีปัญหา จะลองอัป ${file.name} ใหม่")
             Result.retry()
         }
+    }
+
+    private fun done(file: File, url: String) {
+        PhotoStore.setUrl(applicationContext, file.absolutePath, url)
+        BoothLog.uploaded(file, url)
     }
 
     companion object {
