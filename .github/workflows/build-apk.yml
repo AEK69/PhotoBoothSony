@@ -2,6 +2,8 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,7 +17,15 @@ jobs:
         with:
           gradle-version: "8.9"
       - run: gradle :app:assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk PhotoBoothSony.apk
       - uses: actions/upload-artifact@v4
         with:
           name: PhotoBoothSony-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: PhotoBoothSony.apk
+      # ไฟล์ APK ล่าสุดจะอยู่ที่หน้า Releases ดาวน์โหลดจากมือถือได้ตรง ๆ
+      - name: Publish latest APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest PhotoBoothSony.apk --title "Photo Booth Sony (ล่าสุด)" --notes "ดาวน์โหลด PhotoBoothSony.apk แล้วกดติดตั้งบนมือถือ Android" --target "${GITHUB_SHA}"
