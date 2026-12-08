@@ -15,6 +15,8 @@ android {
         val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionCode = build
         versionName = "1.$build"
+        // เฉพาะมือถือจริง (ARM) ไม่ใส่ไลบรารีของ x86 → ไฟล์ APK เล็กลงมาก
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     // กุญแจเซ็นแอปแบบตายตัว: SHA-1 จะเหมือนเดิมทุกครั้งที่ build ทำให้ล็อกอิน Google ไม่พัง
