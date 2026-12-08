@@ -80,6 +80,7 @@ class MiniFtpServer(
         }
 
         private fun reply(text: String) {
+            android.util.Log.i("PhotoBoothFTP", "> $text")
             out.write((text + "\r\n").toByteArray(Charsets.UTF_8))
             out.flush()
         }
@@ -91,6 +92,8 @@ class MiniFtpServer(
                 while (true) {
                     val line = reader.readLine() ?: break
                     if (line.isBlank()) continue
+                    // บันทึกคำสั่งจากกล้องไว้ดูปัญหา (ซ่อนรหัสผ่าน)
+                    android.util.Log.i("PhotoBoothFTP", "< " + if (line.startsWith("PASS", true)) "PASS ****" else line)
                     val sp = line.indexOf(' ')
                     val cmd = (if (sp < 0) line else line.substring(0, sp)).uppercase(Locale.US)
                     val arg = if (sp < 0) "" else line.substring(sp + 1).trimEnd()
@@ -235,7 +238,10 @@ class MiniFtpServer(
                 "LIST", "NLST" -> list(arg, cmd == "NLST")
                 "ABOR" -> reply("226 Aborted")
                 "QUIT" -> { reply("221 Bye"); return false }
-                else -> reply("502 Command not implemented")
+                else -> {
+                    BoothLog.log("กล้องส่งคำสั่ง FTP ที่แอปยังไม่รองรับ: $cmd")
+                    reply("502 Command not implemented")
+                }
             }
             return true
         }
