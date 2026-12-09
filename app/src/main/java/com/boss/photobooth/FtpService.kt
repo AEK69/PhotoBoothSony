@@ -98,7 +98,7 @@ class FtpService : Service() {
         worker.execute {
             try {
                 val outDir = File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "framed")
-                val r = FrameProcessor.process(this, file, outDir, Prefs.filter(this), Prefs.maxEdge(this))
+                val r = FrameProcessor.process(this, file, outDir, Prefs.filter(this), Prefs.maxEdge(this), Prefs.defaultAdjust(this))
                 val side = App.s(if (r.landscape) R.string.side_land else R.string.side_port)
                 BoothLog.log(if (r.framed) App.s(R.string.log_framed, side) else App.s(R.string.log_no_frame, side))
                 PhotoStore.add(this, r.file)

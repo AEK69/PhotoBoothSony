@@ -62,7 +62,8 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="0dp"
+        android:layout_weight="0.85">
 
         <LinearLayout
             android:id="@+id/panel"
@@ -117,6 +118,14 @@
                     android:text="@string/edit_frame"
                     android:textColor="#FFFFFF" />
             </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDefault"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:text="@string/edit_set_default" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSave"

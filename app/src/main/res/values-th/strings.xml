@@ -248,4 +248,19 @@
     <string name="frame_presets_title">เลือกกรอบ (แตะเพื่อใช้)</string>
     <string name="frame_none">ไม่ใส่กรอบ (%s)</string>
     <string name="frame_removed">เอากรอบ%sออกแล้ว</string>
+    <string name="filter_korean">เกาหลีใส</string>
+    <string name="filter_japan">ญี่ปุ่นละมุน</string>
+    <string name="filter_film">ฟิล์มคลาสสิก</string>
+    <string name="filter_cinematic">ซินีมาติก</string>
+    <string name="filter_pastel">พาสเทล</string>
+    <string name="filter_vivid">สีสดใส</string>
+    <string name="filter_moody">มู้ดดี้</string>
+    <string name="filter_vintage">วินเทจ</string>
+    <string name="edit_smooth">หน้าเนียน</string>
+    <string name="edit_whiten">ผิวขาว</string>
+    <string name="edit_slim">แขนเล็ก</string>
+    <string name="edit_beauty">บิวตี้ (เฉพาะหน้า/ผิว/แขน)</string>
+    <string name="edit_set_default">⭐ ตั้งเป็นค่าเริ่มต้นทุกรูป</string>
+    <string name="edit_default_saved">บันทึกแล้ว: รูปที่ถ่ายต่อจากนี้จะใช้ฟิลเตอร์ %s และค่าที่ปรับนี้อัตโนมัติ</string>
+    <string name="edit_no_person">ไม่พบใบหน้า/ตัวคนในรูป บิวตี้จะไม่มีผล</string>
 </resources>

@@ -12,6 +12,14 @@ import kotlin.random.Random
 /** ฟิลเตอร์โทนสีที่เลือกได้ในแอป */
 enum class PhotoFilter(val labelRes: Int) {
     NONE(R.string.filter_none),
+    KOREAN(R.string.filter_korean),
+    JAPAN(R.string.filter_japan),
+    FILM(R.string.filter_film),
+    CINEMATIC(R.string.filter_cinematic),
+    PASTEL(R.string.filter_pastel),
+    VIVID(R.string.filter_vivid),
+    MOODY(R.string.filter_moody),
+    VINTAGE(R.string.filter_vintage),
     STREET(R.string.filter_street),
     BRIGHT_SKIN(R.string.filter_bright),
     WARM_FILM(R.string.filter_warm),
@@ -42,19 +50,98 @@ enum class PhotoFilter(val labelRes: Int) {
             fade(0.92f, 12f),
         )
         MONO -> chain(saturation(0f), contrast(1.12f))
+        // เกาหลีใส: สว่าง นุ่ม อมชมพูเย็นนิด ๆ
+        KOREAN -> chain(contrast(0.9f, 16f), saturation(0.9f), tint(0.99f, 1.0f, 1.03f, 5f, 4f, 9f))
+        // ญี่ปุ่นละมุน: โปร่ง ซีด เงาอมเขียวฟ้า สีอ่อน
+        JAPAN -> chain(saturation(0.8f), tint(0.97f, 1.0f, 1.0f, 0f, 4f, 6f))
+        FILM -> saturation(0.95f)
+        CINEMATIC -> chain(contrast(1.08f), saturation(1.05f))
+        // พาสเทล: สว่าง คอนทราสต์ต่ำ สีอ่อนหวาน
+        PASTEL -> chain(contrast(0.8f, 28f), saturation(0.75f), tint(1.02f, 1.0f, 1.03f, 4f, 0f, 6f))
+        VIVID -> chain(saturation(1.3f), contrast(1.12f))
+        MOODY -> chain(saturation(0.7f), tint(0.96f, 1.0f, 0.97f, 0f, 6f, 2f))
+        // วินเทจ: ออกน้ำตาลอมเหลือง ดำซีด
+        VINTAGE -> chain(saturation(0.6f), tint(1.08f, 1.0f, 0.85f, 12f, 8f, 0f), fade(0.9f, 14f))
+    }
+
+    /** เส้นโค้งโทนสี (แบบแอปแต่งรูปทั่วไป) ใช้หลังปรับสี · null = ไม่ใช้ */
+    fun curves(): Curves? = when (this) {
+        KOREAN -> Curves(master = pts(0, 18, 64, 80, 128, 150, 192, 214, 255, 250))
+        JAPAN -> Curves(master = pts(0, 32, 128, 142, 255, 244), g = pts(0, 6, 255, 255), b = pts(0, 12, 255, 246))
+        FILM -> Curves(
+            master = pts(0, 20, 60, 54, 128, 132, 196, 206, 255, 244),
+            r = pts(0, 8, 128, 134, 255, 255), b = pts(0, 26, 128, 122, 255, 228),
+        )
+        // ฟ้า-ส้ม แบบหนัง: เงาอมฟ้า ไฮไลต์อมส้ม
+        CINEMATIC -> Curves(
+            master = pts(0, 10, 64, 56, 128, 128, 192, 200, 255, 248),
+            r = pts(0, 0, 64, 52, 128, 132, 192, 208, 255, 255),
+            g = pts(0, 8, 128, 128, 255, 246),
+            b = pts(0, 34, 64, 82, 128, 126, 192, 166, 255, 218),
+        )
+        MOODY -> Curves(master = pts(0, 26, 90, 80, 128, 116, 255, 224))
+        VIVID -> Curves(master = pts(0, 0, 64, 58, 128, 130, 192, 200, 255, 255))
+        else -> null
     }
 
     /** เอฟเฟกต์ที่ทำหลังปรับสี เช่น ผิวเนียน (soft glow) และเกรนฟิล์ม */
     fun applyEffects(canvas: Canvas, image: Bitmap) {
         when (this) {
             BRIGHT_SKIN -> softGlow(canvas, image, alpha = 95)
+            FILM -> grain(canvas, image.width, image.height, strength = 18)
+            VINTAGE -> grain(canvas, image.width, image.height, strength = 22)
+            JAPAN -> softGlow(canvas, image, alpha = 40)
             STREET -> grain(canvas, image.width, image.height, strength = 22)
             WARM_FILM -> grain(canvas, image.width, image.height, strength = 16)
             else -> {}
         }
     }
 
+    /** ตารางสีต่อช่อง (r,g,b ผ่าน master ก่อน) */
+    class Curves(master: IntArray? = null, r: IntArray? = null, g: IntArray? = null, b: IntArray? = null) {
+        private val m = lut(master)
+        val lr = compose(m, lut(r)); val lg = compose(m, lut(g)); val lb = compose(m, lut(b))
+        private fun compose(a: IntArray, b: IntArray) = IntArray(256) { b[a[it]] }
+
+        /** ใส่เส้นโค้งให้ทั้งภาพ (ทีละแถบ ไม่กินแรม) */
+        fun apply(bmp: Bitmap) {
+            val w = bmp.width; val h = bmp.height
+            val rows = maxOf(1, 262144 / w)
+            val px = IntArray(w * rows)
+            var y = 0
+            while (y < h) {
+                val n = minOf(rows, h - y)
+                bmp.getPixels(px, 0, w, 0, y, w, n)
+                for (i in 0 until w * n) {
+                    val c = px[i]
+                    px[i] = (c and -0x1000000) or (lr[(c shr 16) and 255] shl 16) or (lg[(c shr 8) and 255] shl 8) or lb[c and 255]
+                }
+                bmp.setPixels(px, 0, w, 0, y, w, n)
+                y += n
+            }
+        }
+
+        companion object {
+            /** จุดควบคุม → ตาราง 256 ค่า (ลากเส้นต่อจุดแบบนุ่ม) */
+            fun lut(p: IntArray?): IntArray {
+                if (p == null) return IntArray(256) { it }
+                val out = IntArray(256)
+                var k = 0
+                for (x in 0..255) {
+                    while (k < p.size / 2 - 2 && x > p[2 * (k + 1)]) k++
+                    val x0 = p[2 * k]; val y0 = p[2 * k + 1]; val x1 = p[2 * k + 2]; val y1 = p[2 * k + 3]
+                    val t = ((x - x0).toFloat() / (x1 - x0)).coerceIn(0f, 1f)
+                    val st = t * t * (3 - 2 * t) * 0.5f + t * 0.5f // ครึ่งเส้นตรง ครึ่ง smoothstep
+                    out[x] = (y0 + (y1 - y0) * st).toInt().coerceIn(0, 255)
+                }
+                return out
+            }
+        }
+    }
+
     companion object {
+        private fun pts(vararg v: Int) = v
+
         private fun chain(vararg ms: ColorMatrix): ColorMatrix {
             val out = ColorMatrix()
             ms.forEach { out.postConcat(it) }

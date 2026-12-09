@@ -43,6 +43,9 @@ class EditActivity : AppCompatActivity() {
     private val gen = AtomicInteger()
     @Volatile private var base: Bitmap? = null
     @Volatile private var baseRotate = -1
+    /** ผลหาใบหน้า/ท่าทาง ของรูปพรีวิว (คำนวณครั้งเดียวต่อการหมุน) */
+    @Volatile private var analysis: Beauty.Analysis? = null
+    private var warnedNoPerson = false
     private var shown: Bitmap? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,6 +72,7 @@ class EditActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.edit_no_original, Toast.LENGTH_LONG).show()
         } else {
             filter = Prefs.filter(this)
+            adj = Prefs.defaultAdjust(this)
         }
 
         buildFilters()
@@ -78,6 +82,11 @@ class EditActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
         findViewById<View>(R.id.btnReset).setOnClickListener { reset() }
         findViewById<MaterialButton>(R.id.btnSave).setOnClickListener { save(it as MaterialButton) }
+        findViewById<View>(R.id.btnDefault).setOnClickListener {
+            Prefs.setFilter(this, filter)
+            Prefs.setDefaultAdjust(this, adj)
+            Toast.makeText(this, getString(R.string.edit_default_saved, filter.label), Toast.LENGTH_LONG).show()
+        }
         render()
     }
 
@@ -120,6 +129,13 @@ class EditActivity : AppCompatActivity() {
         add(R.string.edit_contrast, -50f, 50f, { adj.contrast }) { adj.copy(contrast = it) }
         add(R.string.edit_saturation, -100f, 100f, { adj.saturation }) { adj.copy(saturation = it) }
         add(R.string.edit_warmth, -50f, 50f, { adj.warmth }) { adj.copy(warmth = it) }
+        box.addView(TextView(this).apply {
+            setText(R.string.edit_beauty); setTextColor(0xFFFFC857.toInt()); textSize = 14f
+            setPadding(0, (10 * resources.displayMetrics.density).toInt(), 0, 0)
+        })
+        add(R.string.edit_smooth, 0f, 100f, { adj.smooth }) { adj.copy(smooth = it) }
+        add(R.string.edit_whiten, 0f, 100f, { adj.whiten }) { adj.copy(whiten = it) }
+        add(R.string.edit_slim, 0f, 100f, { adj.slimArms }) { adj.copy(slimArms = it) }
     }
 
     private fun reset() {
@@ -145,9 +161,17 @@ class EditActivity : AppCompatActivity() {
                     base?.recycle()
                     base = FrameProcessor.loadOriented(source, 1400, a.rotate)
                     baseRotate = a.rotate
+                    analysis = null
+                }
+                if (a.beauty.active && analysis == null) {
+                    analysis = runCatching { Beauty.analyze(base!!) }.getOrNull()
+                    if (analysis?.empty != false && !warnedNoPerson) {
+                        warnedNoPerson = true
+                        runOnUiThread { Toast.makeText(this, R.string.edit_no_person, Toast.LENGTH_SHORT).show() }
+                    }
                 }
                 if (my != gen.get()) return@execute
-                val (out, _) = FrameProcessor.compose(this, base!!, f, a)
+                val (out, _) = FrameProcessor.compose(this, base!!, f, a, analysis)
                 runOnUiThread {
                     if (isDestroyed) { out.recycle(); return@runOnUiThread }
                     preview.setImageBitmap(out)

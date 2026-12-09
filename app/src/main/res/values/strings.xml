@@ -252,4 +252,19 @@
     <string name="frame_presets_title">ເລືອກກອບ (ແຕະເພື່ອໃຊ້)</string>
     <string name="frame_none">ບໍ່ໃສ່ກອບ (%s)</string>
     <string name="frame_removed">ເອົາກອບ%sອອກແລ້ວ</string>
+    <string name="filter_korean">ເກົາຫຼີໃສ</string>
+    <string name="filter_japan">ຍີ່ປຸ່ນລະມຸນ</string>
+    <string name="filter_film">ຟິມຄລາສສິກ</string>
+    <string name="filter_cinematic">ຊີເນມາຕິກ</string>
+    <string name="filter_pastel">ພາສເທວ</string>
+    <string name="filter_vivid">ສີສົດໃສ</string>
+    <string name="filter_moody">ມູດດີ້</string>
+    <string name="filter_vintage">ວິນເທດ</string>
+    <string name="edit_smooth">ໜ້າກ້ຽງ</string>
+    <string name="edit_whiten">ຜິວຂາວ</string>
+    <string name="edit_slim">ແຂນນ້ອຍ</string>
+    <string name="edit_beauty">ບິວຕີ້ (ສະເພາະໜ້າ/ຜິວ/ແຂນ)</string>
+    <string name="edit_set_default">⭐ ຕັ້ງເປັນຄ່າເລີ່ມຕົ້ນທຸກຮູບ</string>
+    <string name="edit_default_saved">ບັນທຶກແລ້ວ: ຮູບທີ່ຖ່າຍຕໍ່ຈາກນີ້ຈະໃຊ້ຟິວເຕີ %s ແລະຄ່າທີ່ປັບນີ້ອັດຕະໂນມັດ</string>
+    <string name="edit_no_person">ບໍ່ພົບໃບໜ້າ/ຄົນໃນຮູບ ບິວຕີ້ຈະບໍ່ມີຜົນ</string>
 </resources>

@@ -85,6 +85,19 @@ object Prefs {
         runCatching { PhotoFilter.valueOf(sp(c).getString("filter", "NONE")!!) }.getOrDefault(PhotoFilter.NONE)
     fun setFilter(c: Context, f: PhotoFilter) = sp(c).edit().putString("filter", f.name).apply()
 
+    /** ค่าแต่งรูปเริ่มต้นที่ใส่ให้ทุกรูปที่ถ่ายเข้ามา (ตั้งจากหน้าแต่งรูป) */
+    fun defaultAdjust(c: Context): FrameProcessor.Adjust = sp(c).run {
+        FrameProcessor.Adjust(
+            brightness = getInt("defBright", 0), contrast = getInt("defContrast", 0),
+            saturation = getInt("defSat", 0), warmth = getInt("defWarm", 0),
+            smooth = getInt("defSmooth", 0), whiten = getInt("defWhiten", 0), slimArms = getInt("defSlim", 0),
+        )
+    }
+    fun setDefaultAdjust(c: Context, a: FrameProcessor.Adjust) = sp(c).edit()
+        .putInt("defBright", a.brightness).putInt("defContrast", a.contrast)
+        .putInt("defSat", a.saturation).putInt("defWarm", a.warmth)
+        .putInt("defSmooth", a.smooth).putInt("defWhiten", a.whiten).putInt("defSlim", a.slimArms).apply()
+
     /** ดึง ID โฟลเดอร์จากลิงก์ Google Drive หรือรับ ID ตรง ๆ */
     fun parseFolderId(input: String): String {
         val s = input.trim()

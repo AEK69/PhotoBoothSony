@@ -38,7 +38,12 @@ object FrameProcessor {
         val warmth: Int = 0,       // -50..50
         val rotate: Int = 0,       // หมุนเพิ่ม 0/90/180/270
         val frame: Boolean = true, // ใส่กรอบ
+        val smooth: Int = 0,       // หน้าเนียน 0..100
+        val whiten: Int = 0,       // ผิวขาว 0..100
+        val slimArms: Int = 0,     // แขนเล็ก 0..100
     ) {
+        val beauty get() = Beauty(smooth, whiten, slimArms)
+
         fun matrix(): ColorMatrix? {
             if (brightness == 0 && contrast == 0 && saturation == 0 && warmth == 0) return null
             val m = ColorMatrix()
@@ -120,8 +125,23 @@ object FrameProcessor {
     }
 
     /** วาดรูปพร้อมฟิลเตอร์ + ปรับแต่ง + กรอบ ลงภาพใหม่ (ไม่แตะ [base]) · คืน (ภาพ, ใส่กรอบไหม) */
-    fun compose(context: Context, base: Bitmap, filter: PhotoFilter, adjust: Adjust): Pair<Bitmap, Boolean> {
+    fun compose(
+        context: Context, base: Bitmap, filter: PhotoFilter, adjust: Adjust, analysis: Beauty.Analysis? = null,
+    ): Pair<Bitmap, Boolean> {
         val outW = base.width; val outH = base.height
+        // บิวตี้เฉพาะส่วน (หน้า/ผิว/แขน) ทำบนสำเนาก่อนใส่สี
+        var src = base
+        val beauty = adjust.beauty
+        if (beauty.active) {
+            runCatching {
+                val an = analysis ?: Beauty.analyze(base)
+                if (!an.empty) {
+                    val copy = base.copy(Bitmap.Config.ARGB_8888, true)
+                    beauty.apply(copy, an)
+                    src = copy
+                }
+            }
+        }
         val out = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
@@ -132,7 +152,9 @@ object FrameProcessor {
             else -> cm ?: am
         }
         total?.let { paint.colorFilter = ColorMatrixColorFilter(it) }
-        canvas.drawBitmap(base, 0f, 0f, paint)
+        canvas.drawBitmap(src, 0f, 0f, paint)
+        if (src !== base) src.recycle()
+        filter.curves()?.apply(out)
         filter.applyEffects(canvas, out)
 
         var framed = false

@@ -63,5 +63,6 @@ dependencies {
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     // ค้นหารูปด้วยใบหน้า: ML Kit หาใบหน้า + MobileFaceNet (LiteRT) แปลงใบหน้าเป็นตัวเลขไว้เทียบกัน
     implementation("com.google.mlkit:face-detection:16.1.7")
+    implementation("com.google.mlkit:pose-detection:18.0.0-beta5")
     implementation("com.google.ai.edge.litert:litert:1.4.2")
 }
