@@ -224,4 +224,7 @@
     <string name="delete_msg">ลบออกจากมือถือเท่านั้น · รูปที่อัปขึ้น Google Drive หรือคอมแล้วยังอยู่เหมือนเดิม</string>
     <string name="deleted">ลบ %d รูปแล้ว</string>
     <string name="web_download_all">⬇ บันทึกทั้งหมด %d รูป (ทีละรูป)</string>
+    <string name="alert_secure_on">⚠ กล้องเปิด Secure Protocol อยู่ · ในกล้องไปที่ เครือข่าย → FTP Transfer → Server Setting → Secure Protocol → Off</string>
+    <string name="alert_bad_login">⚠ กล้องใส่ชื่อผู้ใช้/รหัสผ่านไม่ถูก · ต้องเป็น User: %s และรหัสตามหน้าตั้งค่า</string>
+    <string name="alert_ip_changed">⚠ IP มือถือเปลี่ยนจาก %1$s เป็น %2$s · ในกล้องให้แก้ Host Name เป็น %2$s พอร์ต %3$d</string>
 </resources>

@@ -160,14 +160,22 @@ class MiniFtpServer(
                 "PASS" -> {
                     if (pendingUser == user && arg == password) {
                         loggedIn = true
+                        val me = control.localAddress.hostAddress?.removePrefix("::ffff:") ?: ""
+                        if (me.isNotEmpty()) Prefs.setCamIp(App.ctx, me)
                         BoothLog.log(App.s(R.string.log_camera_connected, control.inetAddress.hostAddress ?: ""))
                         reply("230 Logged in")
                     } else {
                         BoothLog.log(App.s(R.string.log_camera_bad_login))
+                        BoothLog.alert(App.s(R.string.alert_bad_login, user))
                         reply("530 Login incorrect")
                     }
                 }
-                "AUTH" -> reply("502 TLS not supported, turn Secure Protocol off")
+                "AUTH" -> {
+                    // กล้อง Sony รุ่นใหม่ (A7V, A1 II ฯลฯ) เปิด "Secure Protocol" ไว้เป็นค่าเริ่มต้น
+                    BoothLog.log(App.s(R.string.alert_secure_on))
+                    BoothLog.alert(App.s(R.string.alert_secure_on))
+                    reply("502 TLS not supported, turn Secure Protocol off")
+                }
                 "SYST" -> reply("215 UNIX Type: L8")
                 "FEAT" -> reply("211-Features:\r\n UTF8\r\n PASV\r\n EPSV\r\n SIZE\r\n MDTM\r\n REST STREAM\r\n211 End")
                 "OPTS" -> reply("200 OK")

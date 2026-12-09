@@ -25,6 +25,9 @@ object Prefs {
     fun ftpUser(c: Context): String = sp(c).getString("ftpUser", "sony") ?: "sony"
     fun ftpPass(c: Context): String = sp(c).getString("ftpPass", "booth1234") ?: "booth1234"
     fun ftpPort(c: Context): Int = sp(c).getInt("ftpPort", 2121)
+    /** IP ของมือถือครั้งล่าสุดที่กล้องเชื่อมสำเร็จ (ใช้เตือนเมื่อ IP เปลี่ยน) */
+    fun camIp(c: Context): String = sp(c).getString("camIp", "") ?: ""
+    fun setCamIp(c: Context, ip: String) = sp(c).edit().putString("camIp", ip).apply()
 
     fun setFtp(c: Context, user: String, pass: String, port: Int) =
         sp(c).edit().putString("ftpUser", user).putString("ftpPass", pass).putInt("ftpPort", port).apply()

@@ -228,4 +228,7 @@
     <string name="delete_msg">ລຶບອອກຈາກມືຖືເທົ່ານັ້ນ · ຮູບທີ່ອັບຂຶ້ນ Google Drive ຫຼື ຄອມແລ້ວຍັງຢູ່ຄືເກົ່າ</string>
     <string name="deleted">ລຶບ %d ຮູບແລ້ວ</string>
     <string name="web_download_all">⬇ ບັນທຶກທັງໝົດ %d ຮູບ (ທີລະຮູບ)</string>
+    <string name="alert_secure_on">⚠ ກ້ອງເປີດ Secure Protocol ຢູ່ · ໃນກ້ອງໄປທີ່ ເຄືອຂ່າຍ → FTP Transfer → Server Setting → Secure Protocol → Off</string>
+    <string name="alert_bad_login">⚠ ກ້ອງໃສ່ຊື່ຜູ້ໃຊ້/ລະຫັດຜ່ານບໍ່ຖືກ · ຕ້ອງເປັນ User: %s ແລະ ລະຫັດຕາມໜ້າຕັ້ງຄ່າ</string>
+    <string name="alert_ip_changed">⚠ IP ມືຖືປ່ຽນຈາກ %1$s ເປັນ %2$s · ໃນກ້ອງໃຫ້ແກ້ Host Name ເປັນ %2$s ພອດ %3$d</string>
 </resources>

@@ -53,6 +53,13 @@ class FtpService : Service() {
             running = true
             BoothLog.log(App.s(R.string.log_server_started, Prefs.ftpPort(this)))
             LocalServer.ensure(this)
+            // เตือนถ้า IP มือถือเปลี่ยนไปจากที่กล้องเคยตั้งไว้ (เช่น เปลี่ยน Wi‑Fi)
+            val now = LocalServer.ip()
+            val last = Prefs.camIp(this)
+            if (now != null && last.isNotEmpty() && now != last) {
+                val msg = App.s(R.string.alert_ip_changed, last, now, Prefs.ftpPort(this))
+                BoothLog.log(msg); BoothLog.alert(msg)
+            }
         } catch (e: IOException) {
             BoothLog.log(App.s(R.string.log_server_failed, e.message ?: ""))
             stopSelf()
