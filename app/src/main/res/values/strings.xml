@@ -232,4 +232,5 @@
     <string name="alert_bad_login">⚠ ກ້ອງໃສ່ຊື່ຜູ້ໃຊ້/ລະຫັດຜ່ານບໍ່ຖືກ · ຕ້ອງເປັນ User: %s ແລະ ລະຫັດຕາມໜ້າຕັ້ງຄ່າ</string>
     <string name="alert_ip_changed">⚠ IP ມືຖືປ່ຽນຈາກ %1$s ເປັນ %2$s · ໃນກ້ອງໃຫ້ແກ້ Host Name ເປັນ %2$s ພອດ %3$d</string>
     <string name="log_raw_extracted">📷 ດຶງຮູບ JPEG ຈາກໄຟລ໌ RAW %s ແລ້ວ</string>
+    <string name="log_drive_removed">🗑 ເອົາ %d ຮູບທີ່ຖືກລຶບອອກຈາກ Google Drive ອອກຈາກແອັບແລ້ວ</string>
 </resources>

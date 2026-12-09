@@ -228,4 +228,5 @@
     <string name="alert_bad_login">⚠ กล้องใส่ชื่อผู้ใช้/รหัสผ่านไม่ถูก · ต้องเป็น User: %s และรหัสตามหน้าตั้งค่า</string>
     <string name="alert_ip_changed">⚠ IP มือถือเปลี่ยนจาก %1$s เป็น %2$s · ในกล้องให้แก้ Host Name เป็น %2$s พอร์ต %3$d</string>
     <string name="log_raw_extracted">📷 ดึงรูป JPEG จากไฟล์ RAW %s แล้ว</string>
+    <string name="log_drive_removed">🗑 เอา %d รูปที่ถูกลบออกจาก Google Drive ออกจากแอปแล้ว</string>
 </resources>

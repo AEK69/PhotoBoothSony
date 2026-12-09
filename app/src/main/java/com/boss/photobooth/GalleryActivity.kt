@@ -82,7 +82,10 @@ class GalleryActivity : AppCompatActivity(), BoothLog.Listener {
         sw.setOnCheckedChangeListener { _, v -> Prefs.setDriveAuto(this, v) }
     }
 
-    override fun onResume() { super.onResume(); BoothLog.addListener(this); reload() }
+    override fun onResume() {
+        super.onResume(); BoothLog.addListener(this); reload()
+        loader.execute { runCatching { if (DriveSync.run(this, 10_000) > 0) runOnUiThread { reload() } } }
+    }
     override fun onPause() { BoothLog.removeListener(this); super.onPause() }
     override fun onDestroy() { loader.shutdownNow(); super.onDestroy() }
     override fun onLog(line: String) {}

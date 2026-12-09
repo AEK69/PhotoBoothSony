@@ -36,6 +36,21 @@ object ScriptUpload {
         } finally { c.disconnect() }
     }
 
+    /** รายชื่อ file id ของรูปที่ยังอยู่ในโฟลเดอร์ Drive จริง (null = เช็กไม่ได้) */
+    fun driveIds(scriptUrl: String, folderId: String): Set<String>? {
+        val c = URL(scriptUrl.trim() + "?action=list").openConnection() as HttpURLConnection
+        c.connectTimeout = 15000; c.readTimeout = 30000
+        try {
+            if (c.responseCode != 200) return null
+            val o = JSONObject(c.inputStream.bufferedReader().readText())
+            if (!o.optBoolean("ok") || o.optString("folder") != folderId) return null
+            val arr = o.optJSONArray("items") ?: return null
+            return (0 until arr.length()).map { arr.getJSONObject(it).getString("id") }.toSet()
+        } catch (_: Exception) {
+            return null
+        } finally { c.disconnect() }
+    }
+
     /** สคริปต์เวอร์ชันเก่าไม่มีโหมดอัปเร็ว จำไว้จะได้ไม่ต้องลองซ้ำทุกรูป */
     @Volatile private var fastUnsupportedUntil = 0L
 

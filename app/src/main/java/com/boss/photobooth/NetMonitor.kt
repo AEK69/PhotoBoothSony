@@ -90,6 +90,8 @@ object NetMonitor {
             galleryCheckedAt = System.currentTimeMillis()
             runCatching { Prefs.setScriptGallery(c, ScriptUpload.supportsGallery(script)) }
         }
+        // ทุก ~1 นาที: ตัดรูปที่ถูกลบออกจากโฟลเดอร์ Drive แล้ว
+        if (next != State.NONE) runCatching { if (DriveSync.run(c, 60_000) > 0) BoothLog.net() }
         val prev = state
         state = next
         BoothLog.net()

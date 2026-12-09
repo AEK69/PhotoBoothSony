@@ -110,7 +110,7 @@ var TEXT = {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.action === 'info') return json({ ok: true, app: 'PhotoBoothSony', gallery: true });
-  if (p.action === 'list') return json({ ok: true, items: listPhotos() });
+  if (p.action === 'list') return json({ ok: true, folder: PropertiesService.getScriptProperties().getProperty('galleryFolder'), items: listPhotos() });
   var lang = PropertiesService.getScriptProperties().getProperty('lang') || 'lo';
   var t = TEXT[lang] || TEXT.lo;
   var items = listPhotos();
