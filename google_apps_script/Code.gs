@@ -110,6 +110,7 @@ var TEXT = {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.action === 'info') return json({ ok: true, app: 'PhotoBoothSony', gallery: true });
+  if (p.action === 'img') return json(photoData(p.id));
   if (p.action === 'list') return json({ ok: true, folder: PropertiesService.getScriptProperties().getProperty('galleryFolder'), items: listPhotos() });
   var lang = PropertiesService.getScriptProperties().getProperty('lang') || 'lo';
   var t = TEXT[lang] || TEXT.lo;
@@ -156,6 +157,20 @@ function doGet(e) {
     '</script></body></html>';
   return HtmlService.createHtmlOutput(html).setTitle(t.title)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/** ไฟล์รูป (base64) ให้หน้าเว็บของแขกบันทึกลงเครื่องได้ทันที · เฉพาะรูปในโฟลเดอร์แกลเลอรี */
+function photoData(id) {
+  try {
+    var fid = PropertiesService.getScriptProperties().getProperty('galleryFolder');
+    var f = DriveApp.getFileById(id), ok = false, ps = f.getParents();
+    while (ps.hasNext()) if (ps.next().getId() === fid) ok = true;
+    if (!ok || f.isTrashed() || f.getMimeType().indexOf('image/') !== 0) return { ok: false, error: 'not found' };
+    var b = f.getBlob();
+    return { ok: true, name: f.getName(), mime: b.getContentType(), data: Utilities.base64Encode(b.getBytes()) };
+  } catch (e) {
+    return { ok: false, error: 'not found' };
+  }
 }
 
 /** กด Run ฟังก์ชันนี้ครั้งเดียวเพื่อให้สิทธิ์ Drive + การเชื่อมต่อภายนอก (ใช้กับโหมดอัปเร็ว) */

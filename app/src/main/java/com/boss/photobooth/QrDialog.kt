@@ -37,11 +37,20 @@ object Links {
     private fun webGallery(c: Context) =
         driveWorks(c) && Prefs.scriptGallery(c) && NetMonitor.state != NetMonitor.State.NONE && Prefs.qrMode(c) != "local"
 
+    /** หน้ารูปสำหรับแขก (GitHub Pages, HTTPS) ดึงรายการรูปจากสคริปต์ Google ของเรา · ไม่มีแถบเตือนของ Apps Script */
+    private const val GUEST_PAGE = "https://aek69.github.io/PhotoBoothSony/g/"
+
+    private fun guestBase(c: Context): String? {
+        val dep = Regex("/macros/s/([A-Za-z0-9_-]+)/").find(Prefs.scriptUrl(c))?.groupValues?.get(1) ?: return null
+        val lang = Prefs.lang(c).ifBlank { "lo" }
+        return "$GUEST_PAGE?s=$dep&l=$lang"
+    }
+
     /** ลิงก์รูปบน Drive → หน้ารูปที่มีปุ่มบันทึกลงเครื่อง (ถ้าสคริปต์รองรับ) */
     private fun drivePage(c: Context, url: String): String {
         if (!Prefs.scriptGallery(c)) return url
         val id = Regex("/d/([A-Za-z0-9_-]+)").find(url)?.groupValues?.get(1) ?: return url
-        return Prefs.scriptUrl(c).trim() + "?id=" + id
+        return guestBase(c)?.let { "$it&id=$id" } ?: (Prefs.scriptUrl(c).trim() + "?id=" + id)
     }
 
     /**
@@ -50,7 +59,7 @@ object Links {
      * ไม่มีเน็ต → หน้าในมือถือ (ต้องต่อ Wi‑Fi เดียวกับบูธ)
      */
     fun gallery(c: Context): Link? =
-        if (webGallery(c)) Link(Prefs.scriptUrl(c).trim(), false)
+        if (webGallery(c)) Link(guestBase(c) ?: Prefs.scriptUrl(c).trim(), false)
         else LocalServer.baseUrl()?.let { Link("$it/", true) }
 }
 

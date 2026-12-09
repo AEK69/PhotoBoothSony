@@ -1,0 +1,275 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#101114">
+<title>Photo Booth</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:#101114;color:#f2f2f2;font-family:"Noto Sans Lao","Phetsarath OT","Noto Sans Thai",system-ui,sans-serif}
+  header{padding:16px 16px 10px;font-size:20px;font-weight:700}
+  header small{display:block;font-size:13px;font-weight:400;color:#9aa0a6;margin-top:4px}
+  main{padding:0 6px 120px;max-width:1300px;margin:auto}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  @media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+  .it{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#222}
+  .it img{width:100%;height:100%;object-fit:cover;display:block}
+  .ck{position:absolute;top:0;right:0;width:48px;height:48px;display:flex;align-items:center;justify-content:center}
+  .ck span{width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#0007;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:transparent}
+  .it.on{outline:4px solid #3ddc84;outline-offset:-4px}
+  .it.on .ck span{background:#3ddc84;border-color:#3ddc84;color:#06210f}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#1c1d22ee;backdrop-filter:blur(8px);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
+  .bar .n{flex:1;font-size:15px}
+  .b{border:0;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:700;background:#2a2c33;color:#f2f2f2;cursor:pointer;font-family:inherit}
+  .b.go{background:#3ddc84;color:#06210f}
+  .b:disabled{opacity:.4}
+  .msg{color:#9aa0a6;text-align:center;padding:40px 16px;font-size:16px}
+  /* ตัวดูรูปเต็มจอ */
+  #v{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:10}
+  #v.show{display:flex}
+  #v .top{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;position:absolute;top:0;left:0;right:0;z-index:2;background:linear-gradient(#000a,#0000)}
+  #v .top .t{flex:1;text-align:center;font-size:15px}
+  .ic{width:48px;height:48px;border-radius:50%;border:0;background:#0008;color:#fff;font-size:22px;cursor:pointer}
+  #stage{flex:1;position:relative;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center}
+  #stage img{max-width:100%;max-height:100%;user-select:none;-webkit-user-drag:none;will-change:transform}
+  #v .bot{position:absolute;left:0;right:0;bottom:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;background:linear-gradient(#0000,#000c);z-index:2}
+  #v .bot .b{flex:1}
+  .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#2a2c33;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;z-index:20;max-width:90%;text-align:center;display:none}
+</style>
+</head>
+<body>
+<div id="app"><p class="msg" id="loading">…</p></div>
+<div id="v">
+  <div class="top"><button class="ic" id="vx">✕</button><span class="t" id="vn"></span><button class="ic" id="vs">✓</button></div>
+  <div id="stage"><img id="vi" alt=""></div>
+  <div class="bot"><button class="b go" id="vd"></button></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  var TEXT = {
+    lo: { title: 'ຮູບຈາກ Photo Booth', count: '{n} ຮູບ', tip: 'ແຕະຮູບເພື່ອເບິ່ງ ແລະ ຊູມ · ແຕະ ✓ ເພື່ອເລືອກຫຼາຍຮູບ',
+      sel: 'ເລືອກ {n} ຮູບ', all: 'ທັງໝົດ', save: '⬇ ບັນທຶກ {n} ຮູບ', saveOne: '⬇ ບັນທຶກລົງເຄື່ອງ',
+      prep: 'ກຳລັງກຽມຮູບ… {a}/{b}', tapAgain: '✅ ພ້ອມແລ້ວ · ແຕະເພື່ອບັນທຶກ', saved: 'ບັນທຶກແລ້ວ ✓',
+      savedAndroid: 'ບັນທຶກແລ້ວ ✓ ເບິ່ງໃນແກລເລີຣີ (ໂຟນເດີ Download)', iosHint: 'ເລືອກ "ບັນທຶກຮູບພາບ" ຮູບຈະເຂົ້າແອັບຮູບພາບ',
+      empty: 'ຍັງບໍ່ມີຮູບ', err: 'ໂຫຼດບໍ່ສຳເລັດ ລອງໃໝ່ອີກຄັ້ງ', bad: 'ລິ້ງບໍ່ຖືກຕ້ອງ' },
+    th: { title: 'รูปจาก Photo Booth', count: '{n} รูป', tip: 'แตะรูปเพื่อดูและซูม · แตะ ✓ เพื่อเลือกหลายรูป',
+      sel: 'เลือก {n} รูป', all: 'ทั้งหมด', save: '⬇ บันทึก {n} รูป', saveOne: '⬇ บันทึกลงเครื่อง',
+      prep: 'กำลังเตรียมรูป… {a}/{b}', tapAgain: '✅ พร้อมแล้ว · แตะเพื่อบันทึก', saved: 'บันทึกแล้ว ✓',
+      savedAndroid: 'บันทึกแล้ว ✓ ดูในแกลเลอรี (โฟลเดอร์ Download)', iosHint: 'เลือก "บันทึกรูปภาพ" รูปจะเข้าแอปรูปภาพ',
+      empty: 'ยังไม่มีรูป', err: 'โหลดไม่สำเร็จ ลองใหม่อีกครั้ง', bad: 'ลิงก์ไม่ถูกต้อง' }
+  };
+  var q = new URLSearchParams(location.search);
+  var T = TEXT[q.get('l')] || TEXT[(navigator.language || '').slice(0, 2)] || TEXT.lo;
+  var dep = q.get('s') || '';
+  var API = 'https://script.google.com/macros/s/' + dep + '/exec';
+  var want = (q.get('ids') || q.get('id') || '').split(',').filter(Boolean);
+  var app = document.getElementById('app');
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var items = [], sel = {}, files = {}, ready = {};
+
+  function fmt(s, o) { return s.replace(/\{(\w+)\}/g, function (_, k) { return o[k]; }); }
+  function thumb(id, w) { return 'https://lh3.googleusercontent.com/d/' + id + '=w' + w; }
+  function toast(t) {
+    var el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block';
+    clearTimeout(toast.h); toast.h = setTimeout(function () { el.style.display = 'none'; }, 3500);
+  }
+  if (!/^[A-Za-z0-9_-]{20,}$/.test(dep)) { app.innerHTML = '<p class="msg">' + T.bad + '</p>'; return; }
+
+  // ---------- ไฟล์รูป: ดึงจากสคริปต์ (base64) แล้วบันทึกลงเครื่องโดยตรง ----------
+  function getFile(id) {
+    if (!files[id]) {
+      files[id] = fetch(API + '?action=img&id=' + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (o) {
+        if (!o.ok) throw new Error(o.error || 'fail');
+        var bin = atob(o.data), u = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        var f = new File([u], o.name || (id + '.jpg'), { type: o.mime || 'image/jpeg' });
+        ready[id] = f; return f;
+      });
+      files[id].catch(function () { delete files[id]; });
+    }
+    return files[id];
+  }
+  function canShareFiles(list) {
+    try { return !!(navigator.canShare && navigator.canShare({ files: list })); } catch (e) { return false; }
+  }
+  function download(list) {
+    list.forEach(function (f, i) {
+      setTimeout(function () {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+      }, i * 700);
+    });
+    toast(T.savedAndroid);
+  }
+  function deliver(list) {
+    if (isIOS && canShareFiles(list)) {
+      // iPhone: เมนูแชร์ → "บันทึกรูปภาพ" รูปเข้าแอปรูปภาพทันที
+      return navigator.share({ files: list }).then(function () { toast(T.saved); }).catch(function () {});
+    }
+    download(list);
+  }
+  /** กดบันทึก: ถ้ารูปพร้อมแล้วบันทึกทันที ไม่งั้นเตรียมก่อนแล้วให้แตะอีกครั้ง (iPhone ต้องแตะเองถึงจะเปิดเมนูบันทึกได้) */
+  function save(ids, btn, label) {
+    if (!ids.length) return;
+    var have = ids.map(function (id) { return ready[id]; });
+    if (have.every(Boolean)) { deliver(have); return; }
+    var done = 0; btn.disabled = true; btn.textContent = fmt(T.prep, { a: 0, b: ids.length });
+    Promise.all(ids.map(function (id) {
+      return getFile(id).then(function (f) { done++; btn.textContent = fmt(T.prep, { a: done, b: ids.length }); return f; });
+    })).then(function (list) {
+      btn.disabled = false;
+      if (isIOS) { btn.textContent = T.tapAgain; toast(T.iosHint); btn.onclick = function () { btn.onclick = btn._click; btn.textContent = label(); deliver(list); }; }
+      else { btn.textContent = label(); deliver(list); }
+    }).catch(function () { btn.disabled = false; btn.textContent = label(); toast(T.err); });
+  }
+
+  // ---------- หน้ารวมรูป ----------
+  function n() { return Object.keys(sel).length; }
+  function saveLabel() { return fmt(T.save, { n: n() }); }
+  function grid() {
+    var h = '<header>📷 ' + T.title + ' · ' + fmt(T.count, { n: items.length }) + '<small>' + T.tip + '</small></header><main>';
+    if (!items.length) h += '<p class="msg">' + T.empty + '</p>';
+    h += '<div class="grid">';
+    items.forEach(function (x, i) {
+      h += '<div class="it' + (sel[x.id] ? ' on' : '') + '" data-i="' + i + '"><img loading="lazy" src="' + thumb(x.id, 400) + '" alt=""><div class="ck"><span>✓</span></div></div>';
+    });
+    h += '</div></main><div class="bar"><span class="n" id="n"></span><button class="b" id="all">' + T.all + '</button><button class="b go" id="sv"></button></div>';
+    app.innerHTML = h;
+    Array.prototype.forEach.call(document.querySelectorAll('.it'), function (d) {
+      var i = +d.dataset.i;
+      d.querySelector('.ck').onclick = function (ev) { ev.stopPropagation(); toggle(items[i].id); d.classList.toggle('on', !!sel[items[i].id]); upd(); };
+      d.onclick = function () { openViewer(i); };
+    });
+    document.getElementById('all').onclick = function () {
+      var on = n() < items.length; sel = {};
+      if (on) items.forEach(function (x) { sel[x.id] = 1; });
+      Array.prototype.forEach.call(document.querySelectorAll('.it'), function (d) { d.classList.toggle('on', on); });
+      upd();
+    };
+    var sv = document.getElementById('sv');
+    sv._click = sv.onclick = function () { save(Object.keys(sel), sv, saveLabel); };
+    upd();
+  }
+  function toggle(id) { if (sel[id]) delete sel[id]; else { sel[id] = 1; getFile(id).catch(function () {}); } }
+  function upd() {
+    var el = document.getElementById('n'); if (!el) return;
+    el.textContent = fmt(T.sel, { n: n() });
+    var sv = document.getElementById('sv'); sv.textContent = saveLabel(); sv.disabled = !n();
+    sv.onclick = sv._click;
+  }
+
+  // ---------- ตัวดูรูปเต็มจอ: ซูม 2 นิ้ว / แตะ 2 ครั้ง / ปัดซ้ายขวา ----------
+  var V = document.getElementById('v'), stage = document.getElementById('stage'), img = document.getElementById('vi');
+  var vd = document.getElementById('vd'), vs = document.getElementById('vs'), cur = 0;
+  var tf = { s: 1, x: 0, y: 0 }, pts = {}, g = null, lastTap = 0, swipeX = 0;
+  function apply(anim) {
+    img.style.transition = anim ? 'transform .2s' : 'none';
+    img.style.transform = 'translate(' + (tf.x + swipeX) + 'px,' + tf.y + 'px) scale(' + tf.s + ')';
+  }
+  function clamp() {
+    var r = stage.getBoundingClientRect(), w = img.offsetWidth * tf.s, h = img.offsetHeight * tf.s;
+    var mx = Math.max(0, (w - r.width) / 2), my = Math.max(0, (h - r.height) / 2);
+    tf.x = Math.min(mx, Math.max(-mx, tf.x)); tf.y = Math.min(my, Math.max(-my, tf.y));
+  }
+  function show(i) {
+    cur = (i + items.length) % items.length;
+    var id = items[cur].id;
+    tf = { s: 1, x: 0, y: 0 }; swipeX = 0; apply(false);
+    img.src = thumb(id, 400);
+    var big = new Image(); big.onload = function () { if (items[cur].id === id) img.src = big.src; }; big.src = thumb(id, 2400);
+    document.getElementById('vn').textContent = (cur + 1) + ' / ' + items.length;
+    vs.style.background = sel[id] ? '#3ddc84' : '#0008'; vs.style.color = sel[id] ? '#06210f' : '#fff';
+    vd.disabled = false; vd.textContent = T.saveOne; vd.onclick = vd._click;
+    getFile(id).catch(function () {});
+  }
+  function openViewer(i) { V.classList.add('show'); history.pushState({ v: 1 }, ''); show(i); }
+  function closeViewer() {
+    V.classList.remove('show');
+    Array.prototype.forEach.call(document.querySelectorAll('.it'), function (d) { d.classList.toggle('on', !!sel[items[+d.dataset.i].id]); });
+    upd();
+  }
+  document.getElementById('vx').onclick = function () { history.back(); };
+  window.addEventListener('popstate', function () { if (V.classList.contains('show')) closeViewer(); });
+  vd._click = vd.onclick = function () { save([items[cur].id], vd, function () { return T.saveOne; }); };
+  vs.onclick = function () { toggle(items[cur].id); show(cur); };
+
+  function center() { var r = stage.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  function list() { return Object.keys(pts).map(function (k) { return pts[k]; }); }
+  function begin() {
+    var p = list();
+    if (p.length >= 2) {
+      var m = { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 };
+      g = { two: true, d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, m: m, s: tf.s, x: tf.x, y: tf.y };
+    } else if (p.length === 1) {
+      g = { two: false, p: { x: p[0].x, y: p[0].y }, x: tf.x, y: tf.y, t: Date.now(), moved: false };
+    } else g = null;
+  }
+  stage.addEventListener('pointerdown', function (e) {
+    stage.setPointerCapture(e.pointerId); pts[e.pointerId] = { x: e.clientX, y: e.clientY }; begin();
+  });
+  stage.addEventListener('pointermove', function (e) {
+    if (!pts[e.pointerId] || !g) return;
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var p = list(), c = center();
+    if (g.two && p.length >= 2) {
+      var d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      var m = { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 };
+      var s = Math.min(6, Math.max(1, g.s * d / g.d)), k = s / g.s;
+      tf.s = s;
+      tf.x = m.x - c.x - k * (g.m.x - c.x - g.x);
+      tf.y = m.y - c.y - k * (g.m.y - c.y - g.y);
+      clamp(); apply(false);
+    } else if (!g.two) {
+      var dx = e.clientX - g.p.x, dy = e.clientY - g.p.y;
+      if (Math.abs(dx) + Math.abs(dy) > 8) g.moved = true;
+      if (tf.s > 1.01) { tf.x = g.x + dx; tf.y = g.y + dy; clamp(); }
+      else swipeX = dx;
+      apply(false);
+    }
+  });
+  function end(e) {
+    if (!pts[e.pointerId]) return;
+    delete pts[e.pointerId];
+    var was = g;
+    if (was && !was.two && list().length === 0) {
+      if (!was.moved) {
+        var now = Date.now();
+        if (now - lastTap < 300) {
+          // แตะ 2 ครั้ง: ซูมเข้า/ออก ตรงจุดที่แตะ
+          var c = center();
+          if (tf.s > 1.01) tf = { s: 1, x: 0, y: 0 };
+          else { var k = 2.5; tf.s = k; tf.x = -(e.clientX - c.x) * (k - 1); tf.y = -(e.clientY - c.y) * (k - 1); clamp(); }
+          apply(true); lastTap = 0;
+        } else lastTap = now;
+      } else if (tf.s <= 1.01 && Math.abs(swipeX) > 60 && items.length > 1) {
+        var dir = swipeX < 0 ? 1 : -1; swipeX = 0; show(cur + dir); return;
+      }
+      swipeX = 0; if (tf.s <= 1.01) tf = { s: 1, x: 0, y: 0 }; apply(true);
+    }
+    begin();
+  }
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+
+  // ---------- โหลดรายการรูป ----------
+  fetch(API + '?action=list').then(function (r) { return r.json(); }).then(function (o) {
+    if (!o.ok) throw new Error('list');
+    items = o.items || [];
+    if (want.length) {
+      var ok = {}; want.forEach(function (id) { ok[id] = 1; });
+      items = items.filter(function (x) { return ok[x.id]; });
+    }
+    document.title = T.title;
+    grid();
+    if (want.length === 1 && items.length === 1) openViewer(0);
+  }).catch(function () {
+    app.innerHTML = '<p class="msg">' + T.err + '</p><p class="msg"><button class="b go" onclick="location.reload()">↻</button></p>';
+  });
+})();
+</script>
+</body>
+</html>
