@@ -42,6 +42,9 @@
             android:exported="false" />
 
         <activity
+            android:name=".EditActivity"
+            android:exported="false" />
+        <activity
             android:name=".ViewerActivity"
             android:exported="false"
             android:theme="@style/Theme.PhotoBooth" />

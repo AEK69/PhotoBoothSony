@@ -45,6 +45,16 @@ function doPost(e) {
       }
       return json({ ok: true, uploadUrl: loc });
     }
+    if (req.action === 'trash') {
+      // ลบรูปเก่าที่ถูกแต่งใหม่ (เฉพาะรูปในโฟลเดอร์นี้ ที่อัปไม่เกิน 2 วัน)
+      var t = DriveApp.getFileById(req.id), inF = false, ps = t.getParents();
+      while (ps.hasNext()) if (ps.next().getId() === folder.getId()) inF = true;
+      var young = (new Date().getTime() - t.getDateCreated().getTime()) < 48 * 3600 * 1000;
+      if (!inF || !young) return json({ ok: false, error: 'not allowed' });
+      t.setTrashed(true);
+      CacheService.getScriptCache().remove('list');
+      return json({ ok: true });
+    }
     if (req.action === 'share') {
       // เปิดลิงก์ได้เฉพาะรูปที่เพิ่งอัปเข้าโฟลเดอร์นี้
       var f = DriveApp.getFileById(req.id);

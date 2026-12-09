@@ -229,4 +229,23 @@
     <string name="alert_ip_changed">⚠ IP มือถือเปลี่ยนจาก %1$s เป็น %2$s · ในกล้องให้แก้ Host Name เป็น %2$s พอร์ต %3$d</string>
     <string name="log_raw_extracted">📷 ดึงรูป JPEG จากไฟล์ RAW %s แล้ว</string>
     <string name="log_drive_removed">🗑 เอา %d รูปที่ถูกลบออกจาก Google Drive ออกจากแอปแล้ว</string>
+    <string name="btn_edit">✏ แต่งรูป</string>
+    <string name="edit_title">แต่งรูป</string>
+    <string name="edit_reset">คืนค่า</string>
+    <string name="edit_rotate">⟳ หมุน</string>
+    <string name="edit_frame">ใส่กรอบ</string>
+    <string name="edit_save">💾 บันทึกและอัปให้แขกโหลด</string>
+    <string name="edit_brightness">แสง</string>
+    <string name="edit_contrast">คอนทราสต์</string>
+    <string name="edit_saturation">สีสด</string>
+    <string name="edit_warmth">โทนอุ่น/เย็น</string>
+    <string name="edit_no_original">ไม่พบไฟล์ต้นฉบับจากกล้อง แต่งจากรูปที่มีกรอบแล้ว (ปิดการใส่กรอบซ้ำ)</string>
+    <string name="edit_saved_upload">บันทึกแล้ว กำลังอัปให้แขกโหลด…</string>
+    <string name="edit_saved">บันทึกแล้ว</string>
+    <string name="edit_failed">บันทึกไม่สำเร็จ: %s</string>
+    <string name="log_edited">✏ แต่งรูป %s แล้ว</string>
+    <string name="btn_frame_presets">🖼 เลือกกรอบสำเร็จรูป</string>
+    <string name="frame_presets_title">เลือกกรอบ (แตะเพื่อใช้)</string>
+    <string name="frame_none">ไม่ใส่กรอบ (%s)</string>
+    <string name="frame_removed">เอากรอบ%sออกแล้ว</string>
 </resources>

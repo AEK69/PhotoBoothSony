@@ -79,6 +79,9 @@ object PhotoStore {
         save(c)
     }
 
+    /** รูปถูกแต่งใหม่: ล้างสถานะอัปโหลด ให้อัปใหม่ได้ */
+    fun resetUpload(c: Context, path: String) = update(c, path) { it.copy(url = null, queued = false) }
+
     fun setUrl(c: Context, path: String, url: String) = update(c, path) { it.copy(url = url, queued = false) }
 
     /** ตั้งว่ารูปนี้อยู่ในคิวอัปขึ้น Drive */

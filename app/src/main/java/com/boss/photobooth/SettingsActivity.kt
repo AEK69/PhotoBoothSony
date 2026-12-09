@@ -99,6 +99,7 @@ class SettingsActivity : AppCompatActivity(), BoothLog.Listener {
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
         findViewById<View>(R.id.btnLandscape).setOnClickListener { pickLandscape.launch(arrayOf("image/png")) }
         findViewById<View>(R.id.btnPortrait).setOnClickListener { pickPortrait.launch(arrayOf("image/png")) }
+        findViewById<View>(R.id.btnFramePresets).setOnClickListener { showFramePresets() }
         findViewById<View>(R.id.btnGoogle).setOnClickListener { connectGoogle() }
         findViewById<View>(R.id.btnFolder).setOnClickListener { saveAndTestFolder() }
         findViewById<View>(R.id.btnPcFind).setOnClickListener { findPc() }
@@ -281,13 +282,63 @@ class SettingsActivity : AppCompatActivity(), BoothLog.Listener {
         }
     }
 
+    /** เลือกกรอบสำเร็จรูป (แนวตั้ง / แนวนอน) หรือไม่ใส่กรอบ */
+    private fun showFramePresets() {
+        val names = FrameProcessor.presets(this)
+        val d = resources.displayMetrics.density
+        val grid = android.widget.GridLayout(this).apply { columnCount = 2; setPadding((12 * d).toInt(), (8 * d).toInt(), (12 * d).toInt(), 0) }
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.frame_presets_title)
+            .setView(android.widget.ScrollView(this).apply { addView(grid) })
+            .setNegativeButton(R.string.btn_cancel, null)
+            .create()
+        fun cell(label: String, bmp: android.graphics.Bitmap?, onPick: () -> Unit) {
+            val col = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setPadding((6 * d).toInt(), (6 * d).toInt(), (6 * d).toInt(), (6 * d).toInt())
+                layoutParams = android.widget.GridLayout.LayoutParams().apply {
+                    width = 0; columnSpec = android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f)
+                }
+                setOnClickListener { onPick(); dialog.dismiss() }
+            }
+            col.addView(ImageView(this).apply {
+                setBackgroundColor(0xFF8FA8C8.toInt())
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setImageBitmap(bmp)
+                layoutParams = android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.MATCH_PARENT, (140 * d).toInt())
+            })
+            col.addView(TextView(this).apply { text = label; gravity = android.view.Gravity.CENTER; setPadding(0, (4 * d).toInt(), 0, 0) })
+            grid.addView(col)
+        }
+        for (n in names) {
+            val bmp = runCatching {
+                assets.open("frames/$n").use { android.graphics.BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = 8 }) }
+            }.getOrNull()
+            val side = getString(if (n.startsWith("l_")) R.string.side_land else R.string.side_port)
+            cell(side, bmp) {
+                runCatching { FrameProcessor.usePreset(this, n) }
+                    .onSuccess { BoothLog.log(getString(R.string.log_frame_saved, side)); refreshFrames() }
+                    .onFailure { BoothLog.log(getString(R.string.log_frame_failed, it.message ?: "")) }
+            }
+        }
+        for (land in listOf(false, true)) {
+            val side = getString(if (land) R.string.side_land else R.string.side_port)
+            cell(getString(R.string.frame_none, side), null) {
+                FrameProcessor.frameFile(this, land).delete()
+                BoothLog.log(getString(R.string.frame_removed, side))
+                refreshFrames()
+            }
+        }
+        dialog.show()
+    }
+
     private fun refreshFrames() {
         listOf(true to thumbLandscape, false to thumbPortrait).forEach { (land, view) ->
             val f = FrameProcessor.frameFile(this, land)
             if (f.exists()) {
                 val o = BitmapFactory.Options().apply { inSampleSize = 8 }
                 view.setImageBitmap(BitmapFactory.decodeFile(f.absolutePath, o))
-            }
+            } else view.setImageDrawable(null)
         }
     }
 

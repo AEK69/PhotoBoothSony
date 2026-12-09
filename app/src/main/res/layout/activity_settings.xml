@@ -549,6 +549,13 @@
 
                 </LinearLayout>
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFramePresets"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/btn_frame_presets" />
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

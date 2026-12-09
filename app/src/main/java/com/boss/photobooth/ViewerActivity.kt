@@ -48,6 +48,9 @@ class ViewerActivity : AppCompatActivity(), BoothLog.Listener {
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
         findViewById<View>(R.id.btnQr).setOnClickListener { QrDialog.show(this, PhotoStore.find(this, path)) }
         btnUpload.setOnClickListener { upload() }
+        findViewById<View>(R.id.btnEdit).setOnClickListener {
+            startActivity(android.content.Intent(this, EditActivity::class.java).putExtra(EditActivity.EXTRA_PATH, path))
+        }
         zoom.onTap = { val show = top.visibility != View.VISIBLE; bars.forEach { it.visibility = if (show) View.VISIBLE else View.GONE } }
         zoom.onSwipe = { dir -> step(dir) }
         load()
@@ -58,7 +61,7 @@ class ViewerActivity : AppCompatActivity(), BoothLog.Listener {
         outState.putString(EXTRA_PATH, path)
     }
 
-    override fun onResume() { super.onResume(); BoothLog.addListener(this); refresh() }
+    override fun onResume() { super.onResume(); BoothLog.addListener(this); load() }
     override fun onPause() { BoothLog.removeListener(this); super.onPause() }
     override fun onLog(line: String) {}
     override fun onPhoto(file: File) {}

@@ -233,4 +233,23 @@
     <string name="alert_ip_changed">⚠ IP ມືຖືປ່ຽນຈາກ %1$s ເປັນ %2$s · ໃນກ້ອງໃຫ້ແກ້ Host Name ເປັນ %2$s ພອດ %3$d</string>
     <string name="log_raw_extracted">📷 ດຶງຮູບ JPEG ຈາກໄຟລ໌ RAW %s ແລ້ວ</string>
     <string name="log_drive_removed">🗑 ເອົາ %d ຮູບທີ່ຖືກລຶບອອກຈາກ Google Drive ອອກຈາກແອັບແລ້ວ</string>
+    <string name="btn_edit">✏ ແຕ່ງຮູບ</string>
+    <string name="edit_title">ແຕ່ງຮູບ</string>
+    <string name="edit_reset">ຄືນຄ່າ</string>
+    <string name="edit_rotate">⟳ ໝຸນ</string>
+    <string name="edit_frame">ໃສ່ກອບ</string>
+    <string name="edit_save">💾 ບັນທຶກ ແລະ ອັບໃຫ້ແຂກໂຫຼດ</string>
+    <string name="edit_brightness">ແສງ</string>
+    <string name="edit_contrast">ຄອນທຣາສ</string>
+    <string name="edit_saturation">ສີສົດ</string>
+    <string name="edit_warmth">ໂທນອຸ່ນ/ເຢັນ</string>
+    <string name="edit_no_original">ບໍ່ພົບໄຟລ໌ຕົ້ນສະບັບຈາກກ້ອງ ແຕ່ງຈາກຮູບທີ່ມີກອບແລ້ວ (ປິດການໃສ່ກອບຊ້ຳ)</string>
+    <string name="edit_saved_upload">ບັນທຶກແລ້ວ ກຳລັງອັບໃຫ້ແຂກໂຫຼດ…</string>
+    <string name="edit_saved">ບັນທຶກແລ້ວ</string>
+    <string name="edit_failed">ບັນທຶກບໍ່ສຳເລັດ: %s</string>
+    <string name="log_edited">✏ ແຕ່ງຮູບ %s ແລ້ວ</string>
+    <string name="btn_frame_presets">🖼 ເລືອກກອບສຳເລັດຮູບ</string>
+    <string name="frame_presets_title">ເລືອກກອບ (ແຕະເພື່ອໃຊ້)</string>
+    <string name="frame_none">ບໍ່ໃສ່ກອບ (%s)</string>
+    <string name="frame_removed">ເອົາກອບ%sອອກແລ້ວ</string>
 </resources>

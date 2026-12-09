@@ -26,6 +26,12 @@ object ScriptUpload {
         return res.optString("folder")
     }
 
+    /** ลบรูปเก่าใน Drive (ตอนแต่งรูปแล้วอัปใหม่) · สคริปต์ยอมลบเฉพาะรูปในโฟลเดอร์ที่อัปไม่เกิน 2 วัน */
+    fun trash(scriptUrl: String, folderId: String, id: String) {
+        val body = JSONObject().put("action", "trash").put("folderId", folderId).put("id", id).toString().toByteArray()
+        post(scriptUrl, body.size.toLong()) { it.write(body) }
+    }
+
     /** สคริปต์เวอร์ชันใหม่มีหน้าแกลเลอรีให้แขกเปิดจากทุกเครือข่าย (?action=info → gallery:true) */
     fun supportsGallery(scriptUrl: String): Boolean {
         val c = URL(scriptUrl.trim() + "?action=info").openConnection() as HttpURLConnection
