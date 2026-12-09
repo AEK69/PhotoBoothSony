@@ -21,6 +21,7 @@ function doPost(e) {
   try {
     var req = JSON.parse(e.postData.contents);
     var folder = DriveApp.getFolderById(req.folderId);
+    remember(req.folderId, req.lang);
     if (req.action === 'ping') {
       return json({ ok: true, folder: folder.getName(), fast: true });
     }
@@ -65,8 +66,96 @@ function doPost(e) {
   }
 }
 
-function doGet() {
-  return json({ ok: true, app: 'PhotoBoothSony' });
+/** จำโฟลเดอร์ที่แอปอัปรูปเข้า (หน้าแกลเลอรีจะเปิดได้เฉพาะโฟลเดอร์นี้) */
+function remember(folderId, lang) {
+  var p = PropertiesService.getScriptProperties();
+  if (folderId && p.getProperty('galleryFolder') !== folderId) p.setProperty('galleryFolder', folderId);
+  if (lang && p.getProperty('lang') !== lang) p.setProperty('lang', lang);
+}
+
+/** รูปทั้งหมดในโฟลเดอร์ (ใหม่สุดก่อน) */
+function listPhotos() {
+  var fid = PropertiesService.getScriptProperties().getProperty('galleryFolder');
+  if (!fid) return [];
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('list');
+  if (hit) return JSON.parse(hit);
+  var out = [], it = DriveApp.getFolderById(fid).getFiles();
+  while (it.hasNext() && out.length < 1000) {
+    var f = it.next();
+    if (f.isTrashed() || f.getMimeType().indexOf('image/') !== 0) continue;
+    out.push({ id: f.getId(), t: f.getDateCreated().getTime() });
+  }
+  out.sort(function (a, b) { return b.t - a.t; });
+  try { cache.put('list', JSON.stringify(out), 15); } catch (e) {}
+  return out;
+}
+
+var TEXT = {
+  lo: { title: 'ຮູບຈາກ Photo Booth', count: '{n} ຮູບ', tap: 'ແຕະຮູບເພື່ອເລືອກ (ເລືອກໄດ້ຫຼາຍຮູບ)', sel: 'ເລືອກ {n} ຮູບ',
+        all: 'ທັງໝົດ', open: 'ເປີດຮູບທີ່ເລືອກ', dl: '⬇ ບັນທຶກລົງເຄື່ອງ', back: '← ຮູບທັງໝົດ', empty: 'ຍັງບໍ່ມີຮູບ',
+        hint: 'iPhone: ກົດຄ້າງທີ່ຮູບ → ບັນທຶກລົງໃນຮູບພາບ · Android: ກົດປຸ່ມ ບັນທຶກລົງເຄື່ອງ' },
+  th: { title: 'รูปจาก Photo Booth', count: '{n} รูป', tap: 'แตะรูปเพื่อเลือก (เลือกได้หลายรูป)', sel: 'เลือก {n} รูป',
+        all: 'ทั้งหมด', open: 'เปิดรูปที่เลือก', dl: '⬇ บันทึกลงเครื่อง', back: '← รูปทั้งหมด', empty: 'ยังไม่มีรูป',
+        hint: 'iPhone: กดค้างที่รูป → บันทึกลงในรูปภาพ · Android: กดปุ่ม บันทึกลงเครื่อง' }
+};
+
+/**
+ * หน้าแกลเลอรีสำหรับแขก เปิดได้จากทุกเครือข่าย (Wi‑Fi อื่น / เน็ตมือถือ)
+ *   /exec            → รูปทั้งหมด แตะเลือกได้หลายรูป
+ *   /exec?id=ID      → รูปเดียว พร้อมปุ่มบันทึก
+ *   /exec?ids=A,B    → รูปที่เลือก
+ *   /exec?action=info → ให้แอปเช็กว่าสคริปต์รองรับหน้าแกลเลอรี
+ */
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.action === 'info') return json({ ok: true, app: 'PhotoBoothSony', gallery: true });
+  if (p.action === 'list') return json({ ok: true, items: listPhotos() });
+  var lang = PropertiesService.getScriptProperties().getProperty('lang') || 'lo';
+  var t = TEXT[lang] || TEXT.lo;
+  var items = listPhotos();
+  var want = (p.ids || p.id || '').split(',').filter(String);
+  var known = {};
+  items.forEach(function (x) { known[x.id] = true; });
+  want = want.filter(function (id) { return known[id]; });
+  var html = '<!doctype html><html><head><meta charset="utf-8"><style>' +
+    'body{margin:0;background:#101114;color:#f2f2f2;font-family:"Noto Sans Lao","Phetsarath OT",system-ui,sans-serif}' +
+    'header{padding:14px 16px;font-size:19px;font-weight:700}header small{display:block;font-size:13px;font-weight:400;color:#9aa0a6}' +
+    'main{padding:0 8px 110px;max-width:1300px;margin:auto}' +
+    '.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}' +
+    '@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}' +
+    '.it{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#222;cursor:pointer}' +
+    '.it img{width:100%;height:100%;object-fit:cover;display:block}' +
+    '.it .ck{position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#0006;text-align:center;line-height:26px;font-weight:700}' +
+    '.it.on{outline:4px solid #3ddc84;outline-offset:-4px}.it.on .ck{background:#3ddc84;border-color:#3ddc84;color:#06210f}' +
+    '.bar{position:fixed;left:0;right:0;bottom:0;background:#1c1d22;padding:10px 12px;display:flex;gap:8px;align-items:center}' +
+    '.bar .n{flex:1}.b{border:0;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:700;background:#2a2c33;color:#f2f2f2;text-decoration:none;text-align:center;cursor:pointer;font-family:inherit;display:inline-block}' +
+    '.b.go{background:#3ddc84;color:#06210f}.b:disabled{opacity:.4}' +
+    '.one{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 26px}.one img{max-width:100%;max-height:80vh;border-radius:12px}' +
+    '.one .b{width:100%;max-width:420px;box-sizing:border-box}.hint{color:#9aa0a6;font-size:14px;text-align:center}' +
+    '</style></head><body><div id="app"></div><script>' +
+    'var T=' + JSON.stringify(t) + ',items=' + JSON.stringify(items) + ',want=' + JSON.stringify(want) + ';' +
+    'var sel={},app=document.getElementById("app");' +
+    'function th(id,w){return "https://lh3.googleusercontent.com/d/"+id+"=w"+w}' +
+    'function dl(id){return "https://drive.google.com/uc?export=download&id="+id}' +
+    'function n(){return Object.keys(sel).length}' +
+    'function grid(){var h="<header>📷 "+T.title+" · "+T.count.replace("{n}",items.length)+"<small>"+T.tap+"</small></header><main>";' +
+    ' if(!items.length)h+="<p class=hint>"+T.empty+"</p>";h+="<div class=grid>";' +
+    ' items.forEach(function(x){h+="<div class=\'it"+(sel[x.id]?" on":"")+"\' data-id=\'"+x.id+"\'><img loading=lazy src=\'"+th(x.id,400)+"\'><span class=ck>✓</span></div>"});' +
+    ' h+="</div></main><div class=bar><span class=n id=n></span><button class=b id=all>"+T.all+"</button><button class=\'b go\' id=op>"+T.open+"</button></div>";' +
+    ' app.innerHTML=h;upd();' +
+    ' Array.prototype.forEach.call(document.querySelectorAll(".it"),function(d){d.onclick=function(){var id=d.dataset.id;if(sel[id])delete sel[id];else sel[id]=1;d.classList.toggle("on");upd()}});' +
+    ' document.getElementById("all").onclick=function(){var on=n()<items.length;sel={};if(on)items.forEach(function(x){sel[x.id]=1});grid()};' +
+    ' document.getElementById("op").onclick=function(){show(Object.keys(sel))};}' +
+    'function upd(){document.getElementById("n").textContent=T.sel.replace("{n}",n());document.getElementById("op").disabled=!n()}' +
+    'function show(ids){var h="<header>📷 "+T.title+" · "+T.count.replace("{n}",ids.length)+"<small>"+T.hint+"</small></header><main>";' +
+    ' ids.forEach(function(id){h+="<div class=one><img src=\'"+th(id,2400)+"\'><a class=\'b go\' target=\'_blank\' href=\'"+dl(id)+"\'>"+T.dl+"</a></div>"});' +
+    ' h+="<div class=one><button class=b id=bk>"+T.back+"</button></div></main>";app.innerHTML=h;window.scrollTo(0,0);' +
+    ' document.getElementById("bk").onclick=grid;}' +
+    'if(want.length)show(want);else grid();' +
+    '</script></body></html>';
+  return HtmlService.createHtmlOutput(html).setTitle(t.title)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
 /** กด Run ฟังก์ชันนี้ครั้งเดียวเพื่อให้สิทธิ์ Drive + การเชื่อมต่อภายนอก (ใช้กับโหมดอัปเร็ว) */

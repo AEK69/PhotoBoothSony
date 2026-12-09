@@ -64,11 +64,12 @@ class GalleryActivity : AppCompatActivity(), BoothLog.Listener {
         findViewById<View>(R.id.btnSelect).setOnClickListener { setSelecting(!selecting) }
         findViewById<View>(R.id.btnCancel).setOnClickListener { setSelecting(false) }
         findViewById<View>(R.id.btnAll).setOnClickListener {
-            val pending = items.filter { it.url == null && !it.queued }.map { it.path }
-            if (selected.containsAll(pending) && pending.isNotEmpty()) selected.clear() else selected.addAll(pending)
+            val every = items.map { it.path }
+            if (selected.containsAll(every) && every.isNotEmpty()) selected.clear() else selected.addAll(every)
             updateBar(); adapter.notifyDataSetChanged()
         }
         btnUploadSel.setOnClickListener { uploadSelected() }
+        findViewById<View>(R.id.btnDelete).setOnClickListener { confirmDelete() }
         faceBar = findViewById(R.id.faceBar)
         faceBar.setOnClickListener { faceFilter = null; faceBar.visibility = View.GONE; reload() }
         val btnFace = findViewById<View>(R.id.btnFace)
@@ -123,15 +124,17 @@ class GalleryActivity : AppCompatActivity(), BoothLog.Listener {
 
     private fun updateBar() {
         actionBar.visibility = if (selecting) View.VISIBLE else View.GONE
-        btnUploadSel.text = getString(R.string.btn_upload_sel, selected.size)
-        btnUploadSel.isEnabled = selected.isNotEmpty()
+        val toUpload = items.count { it.path in selected && it.url == null && !it.queued }
+        btnUploadSel.text = getString(R.string.btn_upload_sel, toUpload)
+        btnUploadSel.isEnabled = toUpload > 0
+        findViewById<View>(R.id.btnDelete).isEnabled = selected.isNotEmpty()
     }
 
     private fun uploadSelected() {
         if (Prefs.folderId(this).isBlank()) {
             Toast.makeText(this, R.string.toast_setup_dest, Toast.LENGTH_SHORT).show(); return
         }
-        val n = UploadWorker.enqueueSelected(this, selected.toList())
+        val n = UploadWorker.enqueueSelected(this, items.filter { it.path in selected && it.url == null && !it.queued }.map { it.path })
         Toast.makeText(this, getString(R.string.toast_queued, n), Toast.LENGTH_SHORT).show()
         setSelecting(false)
         reload()
@@ -199,11 +202,23 @@ class GalleryActivity : AppCompatActivity(), BoothLog.Listener {
         }
     }
 
+    private fun confirmDelete() {
+        if (selected.isEmpty()) return
+        val paths = selected.toList()
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.delete_title, paths.size))
+            .setMessage(R.string.delete_msg)
+            .setNegativeButton(R.string.btn_cancel, null)
+            .setPositiveButton(R.string.btn_delete) { _, _ ->
+                PhotoStore.delete(this, paths)
+                Toast.makeText(this, getString(R.string.deleted, paths.size), Toast.LENGTH_SHORT).show()
+                setSelecting(false)
+                reload()
+            }
+            .show()
+    }
+
     private fun toggle(e: PhotoStore.Entry) {
-        if (e.url != null || e.queued) {
-            Toast.makeText(this, if (e.url != null) R.string.st_uploaded else R.string.st_queued, Toast.LENGTH_SHORT).show()
-            return
-        }
         if (!selected.add(e.path)) selected.remove(e.path)
         updateBar()
         adapter.notifyDataSetChanged()

@@ -219,4 +219,9 @@
     <string name="web_face_found">✅ เจอ %d รูป (เลือกไว้ให้แล้ว)</string>
     <string name="web_face_none">ไม่เจอรูปที่มีหน้านี้</string>
     <string name="web_face_noface">ไม่เห็นใบหน้าในรูป ลองถ่ายใหม่ให้เห็นหน้าชัด ๆ</string>
+    <string name="btn_delete">ลบ</string>
+    <string name="delete_title">ลบ %d รูปออกจากแอป?</string>
+    <string name="delete_msg">ลบออกจากมือถือเท่านั้น · รูปที่อัปขึ้น Google Drive หรือคอมแล้วยังอยู่เหมือนเดิม</string>
+    <string name="deleted">ลบ %d รูปแล้ว</string>
+    <string name="web_download_all">⬇ บันทึกทั้งหมด %d รูป (ทีละรูป)</string>
 </resources>

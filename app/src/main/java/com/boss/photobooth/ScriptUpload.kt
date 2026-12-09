@@ -20,9 +20,20 @@ object ScriptUpload {
 
     /** ทดสอบว่าเข้าโฟลเดอร์ได้ คืนชื่อโฟลเดอร์ */
     fun ping(scriptUrl: String, folderId: String): String {
-        val body = JSONObject().put("action", "ping").put("folderId", folderId).toString().toByteArray()
+        val body = JSONObject().put("action", "ping").put("folderId", folderId)
+            .put("lang", Prefs.lang(App.ctx).ifEmpty { "lo" }).toString().toByteArray()
         val res = post(scriptUrl, body.size.toLong()) { it.write(body) }
         return res.optString("folder")
+    }
+
+    /** สคริปต์เวอร์ชันใหม่มีหน้าแกลเลอรีให้แขกเปิดจากทุกเครือข่าย (?action=info → gallery:true) */
+    fun supportsGallery(scriptUrl: String): Boolean {
+        val c = URL(scriptUrl.trim() + "?action=info").openConnection() as HttpURLConnection
+        c.connectTimeout = 15000; c.readTimeout = 20000
+        try {
+            if (c.responseCode != 200) return false
+            return runCatching { JSONObject(c.inputStream.bufferedReader().readText()).optBoolean("gallery") }.getOrDefault(false)
+        } finally { c.disconnect() }
     }
 
     /** สคริปต์เวอร์ชันเก่าไม่มีโหมดอัปเร็ว จำไว้จะได้ไม่ต้องลองซ้ำทุกรูป */

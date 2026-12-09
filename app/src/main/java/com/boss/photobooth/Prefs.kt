@@ -69,6 +69,10 @@ object Prefs {
     fun qrMode(c: Context): String = sp(c).getString("qrMode", "auto") ?: "auto"
     fun setQrMode(c: Context, v: String) = sp(c).edit().putString("qrMode", v).apply()
 
+    /** สคริปต์ที่ Deploy อยู่มีหน้าแกลเลอรีสำหรับแขกแล้วหรือยัง (แอปเช็กเองเป็นระยะ) */
+    fun scriptGallery(c: Context) = sp(c).getBoolean("scriptGallery", false)
+    fun setScriptGallery(c: Context, v: Boolean) = sp(c).edit().putBoolean("scriptGallery", v).apply()
+
     fun wifiSsid(c: Context): String = sp(c).getString("wifiSsid", "") ?: ""
     fun wifiPass(c: Context): String = sp(c).getString("wifiPass", "") ?: ""
     fun setWifi(c: Context, ssid: String, pass: String) =

@@ -223,4 +223,9 @@
     <string name="web_face_found">✅ ພົບ %d ຮູບ (ເລືອກໃຫ້ແລ້ວ)</string>
     <string name="web_face_none">ບໍ່ພົບຮູບທີ່ມີໜ້ານີ້</string>
     <string name="web_face_noface">ບໍ່ເຫັນໃບໜ້າໃນຮູບ ລອງຖ່າຍໃໝ່ໃຫ້ເຫັນໜ້າຊັດໆ</string>
+    <string name="btn_delete">ລຶບ</string>
+    <string name="delete_title">ລຶບ %d ຮູບອອກຈາກແອັບ?</string>
+    <string name="delete_msg">ລຶບອອກຈາກມືຖືເທົ່ານັ້ນ · ຮູບທີ່ອັບຂຶ້ນ Google Drive ຫຼື ຄອມແລ້ວຍັງຢູ່ຄືເກົ່າ</string>
+    <string name="deleted">ລຶບ %d ຮູບແລ້ວ</string>
+    <string name="web_download_all">⬇ ບັນທຶກທັງໝົດ %d ຮູບ (ທີລະຮູບ)</string>
 </resources>

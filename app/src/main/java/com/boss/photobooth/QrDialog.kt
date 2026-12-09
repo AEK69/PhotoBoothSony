@@ -20,7 +20,7 @@ object Links {
 
     fun forEntry(c: Context, e: PhotoStore.Entry): Link? {
         val local = (e.pcUrl ?: LocalServer.photoUrl(e))?.let { Link(it, true) }
-        val drive = e.url?.let { Link(it, false) }
+        val drive = e.url?.let { Link(drivePage(c, it), false) }
         val online = NetMonitor.state != NetMonitor.State.NONE
         return when (Prefs.qrMode(c)) {
             "drive" -> drive
@@ -33,15 +33,32 @@ object Links {
         }
     }
 
-    /** หน้ารวมรูปทั้งหมดในมือถือ ให้แขกเลือกรูปเองแล้วดาวน์โหลด */
-    fun gallery(): Link? = LocalServer.baseUrl()?.let { Link("$it/", true) }
+    /** ใช้หน้าแกลเลอรีของสคริปต์ Google ได้ไหม (เปิดได้จากทุกเครือข่าย) */
+    private fun webGallery(c: Context) =
+        driveWorks(c) && Prefs.scriptGallery(c) && NetMonitor.state != NetMonitor.State.NONE && Prefs.qrMode(c) != "local"
+
+    /** ลิงก์รูปบน Drive → หน้ารูปที่มีปุ่มบันทึกลงเครื่อง (ถ้าสคริปต์รองรับ) */
+    private fun drivePage(c: Context, url: String): String {
+        if (!Prefs.scriptGallery(c)) return url
+        val id = Regex("/d/([A-Za-z0-9_-]+)").find(url)?.groupValues?.get(1) ?: return url
+        return Prefs.scriptUrl(c).trim() + "?id=" + id
+    }
+
+    /**
+     * หน้ารวมรูปทั้งหมดให้แขกเลือกเอง:
+     * มีเน็ต + Drive → หน้าแกลเลอรีบน Google (เปิดได้ทุก Wi‑Fi / เน็ตมือถือ)
+     * ไม่มีเน็ต → หน้าในมือถือ (ต้องต่อ Wi‑Fi เดียวกับบูธ)
+     */
+    fun gallery(c: Context): Link? =
+        if (webGallery(c)) Link(Prefs.scriptUrl(c).trim(), false)
+        else LocalServer.baseUrl()?.let { Link("$it/", true) }
 }
 
 /** QR เต็มจอ: สลับได้ระหว่าง "รูปนี้" กับ "ทุกรูป (แขกเลือกเอง)" */
 object QrDialog {
     fun show(a: Activity, e: PhotoStore.Entry?) {
         val one = e?.let { Links.forEntry(a, it) }
-        val all = Links.gallery()
+        val all = Links.gallery(a)
         if (one == null && all == null) {
             Toast.makeText(a, a.getString(
                 if (e == null) R.string.toast_no_photo

@@ -304,7 +304,10 @@ load();setInterval(load,8000);
     /** หน้ารูปที่เลือก: แสดงทุกรูปพร้อมปุ่มดาวน์โหลดทีละรูป + ดาวน์โหลดทั้งหมด (ZIP) */
     fun selection(ids: List<String>): String {
         val q = ids.joinToString(",") { java.net.URLEncoder.encode(it, "UTF-8") }
-        val zipBtn = if (ids.size > 1) """<div class="one"><a class="b go" href="/zip?ids=$q">${t(R.string.web_download_zip, ids.size)}</a></div>""" else ""
+        // ดาวน์โหลดทีละไฟล์ต่อกัน (ไม่ใช่ ZIP) รูปเข้าเครื่องได้เลย ไม่ต้องแตกไฟล์
+        val zipBtn = if (ids.size > 1) """<div class="one"><button class="b go" id="dla">${t(R.string.web_download_all, ids.size)}</button></div>
+<script>document.getElementById('dla').onclick=function(){var a=[...document.querySelectorAll('a[download]')],i=0;
+(function next(){if(i>=a.length)return;a[i++].click();setTimeout(next,900)})()}</script>""" else ""
         val items = ids.joinToString("") {
             val i = esc(java.net.URLEncoder.encode(it, "UTF-8"))
             """<div class="one"><img src="/img/$i" alt=""><a class="b go" href="/dl/$i" download>${t(R.string.web_download)}</a></div>"""

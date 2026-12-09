@@ -13,7 +13,7 @@ import kotlin.math.max
 
 object Qr {
     fun make(text: String, size: Int): Bitmap {
-        val hints = mapOf(EncodeHintType.MARGIN to 1, EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M)
+        val hints = mapOf(EncodeHintType.MARGIN to 2, EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M)
         val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size, hints)
         val w = m.width
         val h = m.height

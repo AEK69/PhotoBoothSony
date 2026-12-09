@@ -117,6 +117,14 @@
             android:text="@string/btn_select_all" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDelete"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="56dp"
+            android:layout_marginStart="8dp"
+            android:text="🗑" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnUploadSel"
             android:layout_width="0dp"
             android:layout_height="56dp"

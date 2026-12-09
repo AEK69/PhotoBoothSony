@@ -313,6 +313,7 @@ class SettingsActivity : AppCompatActivity(), BoothLog.Listener {
             return
         }
         Prefs.setScriptUrl(this, script)
+        NetMonitor.recheckGallery()
         val id = Prefs.parseFolderId(folderInput.text.toString())
         if (id.isBlank()) { BoothLog.log(getString(R.string.log_folder_missing)); return }
         Prefs.setFolderId(this, id)

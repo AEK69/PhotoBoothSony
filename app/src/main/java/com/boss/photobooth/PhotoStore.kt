@@ -48,7 +48,24 @@ object PhotoStore {
     }
 
     /** ใหม่สุดอยู่ก่อน */
-    fun all(c: Context): List<Entry> = synchronized(this) { ensure(c); list.toList() }
+    fun all(c: Context): List<Entry> = synchronized(this) {
+        ensure(c)
+        // ไฟล์ถูกลบไปแล้ว (เช่น ลบจากตัวจัดการไฟล์) → เอาออกจากรายการทันที
+        if (list.removeAll { !File(it.path).exists() }) save(c)
+        list.toList()
+    }
+
+    /** ลบรูปออกจากแอป (ไฟล์ที่ใส่กรอบ + รูปย่อ) · รูปบน Drive / คอม ไม่ถูกลบ */
+    fun delete(c: Context, paths: Collection<String>) = synchronized(this) {
+        ensure(c)
+        for (p in paths) {
+            val f = File(p)
+            thumbOf(f).delete()
+            f.delete()
+        }
+        list.removeAll { it.path in paths }
+        save(c)
+    }
 
     fun find(c: Context, path: String): Entry? = all(c).firstOrNull { it.path == path }
 

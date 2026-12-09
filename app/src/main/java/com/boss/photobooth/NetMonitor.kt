@@ -33,6 +33,10 @@ object NetMonitor {
         private set
 
     private const val CHANNEL = "net"
+    @Volatile private var galleryCheckedAt = 0L
+
+    /** ให้เช็กหน้าแกลเลอรีใหม่ในรอบถัดไป (เช่น หลังเปลี่ยนลิงก์สคริปต์) */
+    fun recheckGallery() { galleryCheckedAt = 0L }
     private var started = false
 
     fun start(c: Context) {
@@ -79,6 +83,12 @@ object NetMonitor {
                 val recentSlow = uploadBps in 1 until 150_000 && System.currentTimeMillis() - uploadAt < 120_000
                 if ((wifi && rssi != Int.MIN_VALUE && rssi < -78) || recentSlow) next = State.WEAK
             }
+        }
+        // ทุก ~5 นาที: เช็กว่าสคริปต์ Google มีหน้าแกลเลอรีสำหรับแขกหรือยัง
+        val script = Prefs.scriptUrl(c)
+        if (next != State.NONE && script.isNotBlank() && System.currentTimeMillis() - galleryCheckedAt > 5 * 60_000) {
+            galleryCheckedAt = System.currentTimeMillis()
+            runCatching { Prefs.setScriptGallery(c, ScriptUpload.supportsGallery(script)) }
         }
         val prev = state
         state = next
