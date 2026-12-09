@@ -67,12 +67,32 @@ class FtpService : Service() {
         return START_STICKY
     }
 
-    private fun onReceived(file: File, ms: Long) {
-        val ext = file.extension.lowercase()
-        if (ext != "jpg" && ext != "jpeg") {
-            BoothLog.log(App.s(R.string.log_skip_nonjpeg, file.name))
-            return
+    /** ชื่อรูปที่รับแล้วในรอบนี้ (กันรูปซ้ำเมื่อกล้องส่งทั้ง RAW และ JPEG) */
+    private val done = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    private fun onReceived(received: File, ms: Long) {
+        var file = received
+        val base = file.nameWithoutExtension.uppercase(Locale.US)
+        if (RawJpeg.isRaw(file)) {
+            // กล้องถ่าย RAW: ดึง JPEG ขนาดเต็มที่ฝังในไฟล์ออกมาใช้ แล้วลบ RAW ทิ้ง (ต้นฉบับยังอยู่ในการ์ดกล้อง)
+            if (base in done) { file.delete(); return }
+            val jpg = try { RawJpeg.extract(file, File(file.parentFile, file.nameWithoutExtension + ".JPG")) } catch (e: Exception) { null }
+            file.delete()
+            if (jpg == null) {
+                BoothLog.log(App.s(R.string.log_skip_nonjpeg, received.name))
+                return
+            }
+            BoothLog.log(App.s(R.string.log_raw_extracted, received.name))
+            file = jpg
+        } else {
+            val ext = file.extension.lowercase()
+            if (ext != "jpg" && ext != "jpeg") {
+                BoothLog.log(App.s(R.string.log_skip_nonjpeg, file.name))
+                return
+            }
+            if (base in done) return
         }
+        done.add(base)
         val mb = String.format(Locale.US, "%.1f MB", file.length() / 1_000_000.0)
         BoothLog.log(App.s(R.string.log_received, file.name, mb, String.format(Locale.US, "%.1f", ms / 1000.0)))
         worker.execute {
